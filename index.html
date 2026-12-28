@@ -683,4 +683,482 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
   </div>
 </div>
 
-<div id="toast"></div>
+<div id="toast"></div><script>
+const KEY = 'worldx6_store_v1';
+const WA_GROUP = 'https://chat.whatsapp.com/BZP9Gr6KgyMG0VRkg0fj44?s=cl&p=a&iam=2';
+const DC_GROUP = 'https://discord.gg/GrWu2VS8f';
+
+const COUNTRIES = [
+  {n:'Brasil',          code:'br', f:'🇧🇷', p:350e9, pop:'215 mi',  res:'Agro, Minério, Petróleo', b:'+8% economia'},
+  {n:'Estados Unidos',  code:'us', f:'🇺🇸', p:950e9, pop:'335 mi',  res:'Tecnologia, Petróleo',    b:'+15% economia'},
+  {n:'China',           code:'cn', f:'🇨🇳', p:890e9, pop:'1,4 bi',  res:'Indústria, Terras raras', b:'+14% economia'},
+  {n:'Rússia',          code:'ru', f:'🇷🇺', p:700e9, pop:'144 mi',  res:'Gás, Petróleo, Metais',   b:'+12% defesa'},
+  {n:'Japão',           code:'jp', f:'🇯🇵', p:610e9, pop:'124 mi',  res:'Tecnologia, Robótica',    b:'+11% economia'},
+  {n:'Reino Unido',     code:'gb', f:'🇬🇧', p:600e9, pop:'68 mi',   res:'Finanças, Serviços',      b:'+10% economia'},
+  {n:'Alemanha',        code:'de', f:'🇩🇪', p:580e9, pop:'84 mi',   res:'Indústria, Engenharia',   b:'+10% economia'},
+  {n:'França',          code:'fr', f:'🇫🇷', p:560e9, pop:'68 mi',   res:'Energia, Agricultura',    b:'+9% economia'},
+  {n:'Israel',          code:'il', f:'🇮🇱', p:500e9, pop:'9,8 mi',  res:'Tecnologia, Defesa',      b:'+20% defesa'},
+  {n:'Índia',           code:'in', f:'🇮🇳', p:480e9, pop:'1,4 bi',  res:'Serviços, Agro',          b:'+12% população'},
+  {n:'Suíça',           code:'ch', f:'🇨🇭', p:470e9, pop:'8,8 mi',  res:'Bancos, Farmácia',        b:'+18% finanças'},
+  {n:'Coreia do Sul',   code:'kr', f:'🇰🇷', p:450e9, pop:'52 mi',   res:'Eletrônica, Naval',       b:'+11% defesa'},
+  {n:'Itália',          code:'it', f:'🇮🇹', p:420e9, pop:'59 mi',   res:'Moda, Máquinas',          b:'+8% economia'},
+  {n:'Canadá',          code:'ca', f:'🇨🇦', p:400e9, pop:'40 mi',   res:'Minério, Floresta',       b:'+9% recursos'},
+  {n:'Arábia Saudita',  code:'sa', f:'🇸🇦', p:390e9, pop:'36 mi',   res:'Petróleo',                b:'+16% energia'},
+  {n:'Austrália',       code:'au', f:'🇦🇺', p:380e9, pop:'26 mi',   res:'Minério, Urânio',         b:'+10% recursos'},
+  {n:'Espanha',         code:'es', f:'🇪🇸', p:360e9, pop:'48 mi',   res:'Turismo, Agro',           b:'+8% economia'},
+  {n:'Paquistão',       code:'pk', f:'🇵🇰', p:350e9, pop:'230 mi',  res:'Têxtil, Agro',            b:'+9% população'},
+  {n:'Turquia',         code:'tr', f:'🇹🇷', p:340e9, pop:'85 mi',   res:'Indústria, Logística',    b:'+9% defesa'},
+  {n:'México',          code:'mx', f:'🇲🇽', p:330e9, pop:'128 mi',  res:'Manufatura, Prata',       b:'+9% economia'},
+  {n:'Suécia',          code:'se', f:'🇸🇪', p:310e9, pop:'10,5 mi', res:'Aço, Tecnologia',         b:'+11% defesa'},
+  {n:'Argentina',       code:'ar', f:'🇦🇷', p:300e9, pop:'46 mi',   res:'Agro, Lítio',             b:'+7% economia'},
+  {n:'Holanda',         code:'nl', f:'🇳🇱', p:290e9, pop:'18 mi',   res:'Portos, Agro',            b:'+10% comércio'},
+  {n:'Indonésia',       code:'id', f:'🇮🇩', p:280e9, pop:'277 mi',  res:'Níquel, Agro',            b:'+9% população'},
+  {n:'África do Sul',   code:'za', f:'🇿🇦', p:260e9, pop:'60 mi',   res:'Ouro, Diamante',          b:'+12% recursos'},
+  {n:'Polônia',         code:'pl', f:'🇵🇱', p:250e9, pop:'38 mi',   res:'Indústria, Carvão',       b:'+8% defesa'},
+  {n:'Egito',           code:'eg', f:'🇪🇬', p:240e9, pop:'110 mi',  res:'Turismo, Gás',            b:'+7% economia'},
+  {n:'Ucrânia',         code:'ua', f:'🇺🇦', p:230e9, pop:'38 mi',   res:'Agro, Aço',               b:'+8% defesa'},
+  {n:'Nigéria',         code:'ng', f:'🇳🇬', p:220e9, pop:'220 mi',  res:'Petróleo, Agro',          b:'+8% população'},
+  {n:'Portugal',        code:'pt', f:'🇵🇹', p:200e9, pop:'10,5 mi', res:'Turismo, Vinho',          b:'+7% economia'},
+  {n:'Grécia',          code:'gr', f:'🇬🇷', p:180e9, pop:'10,4 mi', res:'Navegação, Turismo',      b:'+7% comércio'},
+  {n:'Coreia do Norte', code:'kp', f:'🇰🇵', p:150e9, pop:'26 mi',   res:'Militar',                 b:'+20% defesa'},
+  {n:'Cuba',            code:'cu', f:'🇨🇺', p:120e9, pop:'11 mi',   res:'Açúcar, Tabaco',          b:'+6% defesa'},
+  {n:'Vaticano',        code:'va', f:'🇻🇦', p:100e9, pop:'800',     res:'Fé, História',            b:'+50% finanças'},
+  {n:'Mônaco',          code:'mc', f:'🇲🇨', p:90e9,  pop:'39 mil',  res:'Luxo, Cassinos',          b:'+25% finanças'},
+  {n:'Singapura',       code:'sg', f:'🇸🇬', p:85e9,  pop:'6 mi',    res:'Porto, Finanças',         b:'+15% comércio'}
+];
+
+const PRIZES = [
+  {label:'+100 bi',      type:'cash',   v:100e9},
+  {label:'+10 tropas',   type:'troops', v:10},
+  {label:'VAZIO',        type:'none',   v:0},
+  {label:'+1 TRILHÃO',   type:'cash',   v:1e12},
+  {label:'+50 bi',       type:'cash',   v:50e9},
+  {label:'+100 tropas',  type:'troops', v:100},
+  {label:'+250 bi',      type:'cash',   v:250e9},
+  {label:'+5 tropas',    type:'troops', v:5}
+];
+const SPIN_COST = 150e9;
+
+const DEFAULT = {
+  player:{ name:'Jogador', main:'', flag:'✡️', flagImg:'', balance:1e12, troops:0, countries:[] },
+  receipts:[], transactions:[],
+  seq:0, seqT:0, seqP:0
+};
+
+let S = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return JSON.parse(JSON.stringify(DEFAULT));
+    const d = JSON.parse(raw);
+    const out = JSON.parse(JSON.stringify(DEFAULT));
+    out.player = Object.assign({}, DEFAULT.player, d.player || {});
+    if(!Array.isArray(out.player.countries)) out.player.countries = [];
+    out.receipts     = Array.isArray(d.receipts)     ? d.receipts     : [];
+    out.transactions = Array.isArray(d.transactions) ? d.transactions : [];
+    out.seq  = typeof d.seq  === 'number' ? d.seq  : 0;
+    out.seqT = typeof d.seqT === 'number' ? d.seqT : 0;
+    out.seqP = typeof d.seqP === 'number' ? d.seqP : 0;
+    return out;
+  }catch(e){ return JSON.parse(JSON.stringify(DEFAULT)); }
+}
+function saveState(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ toast('⚠️ Armazenamento cheio. A foto pode ser grande demais.', true); }
+}
+
+function fmt(n){
+  const a = Math.abs(n);
+  const o = {minimumFractionDigits:2, maximumFractionDigits:2};
+  if(a >= 1e12) return (n/1e12).toLocaleString('pt-BR', o) + ' tri';
+  if(a >= 1e9)  return (n/1e9 ).toLocaleString('pt-BR', o) + ' bi';
+  if(a >= 1e6)  return (n/1e6 ).toLocaleString('pt-BR', o) + ' mi';
+  return n.toLocaleString('pt-BR');
+}
+function money(n){ return fmt(n) + ' WX$'; }
+function dt(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR') + ' às ' +
+         d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+function pad2(n){ return String(n).padStart(2,'0'); }
+function dtParts(iso){
+  const d = new Date(iso);
+  return {
+    data: pad2(d.getDate()) + '/' + pad2(d.getMonth()+1) + '/' + d.getFullYear(),
+    hora: pad2(d.getHours()) + ':' + pad2(d.getMinutes())
+  };
+}
+function toast(msg, err){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = err ? 'err show' : 'show';
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>{ t.className = err ? 'err' : ''; }, 3400);
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function flagURL(code, width){
+  if(!code) return '';
+  const w = width || 160;
+  return 'https://flagcdn.com/w' + w + '/' + code + '.png';
+}
+function flagHTML(code, emoji, width){
+  if(!code) return esc(emoji || '🏳️');
+  const url = flagURL(code, width || 160);
+  const fb  = esc(emoji || '🏳️');
+  return '<span class="flag-wrap" data-emoji="' + fb + '">' +
+         '<img src="' + url + '" alt="' + fb + '" ' +
+         'onerror="this.parentNode.textContent=this.parentNode.dataset.emoji;">' +
+         '</span>';
+}
+function getCountryObj(name){
+  if(!name) return null;
+  return COUNTRIES.find(x => x.n === name) || null;
+}
+function getCountryCode(name){
+  const c = getCountryObj(name);
+  return c ? c.code : '';
+}
+function getCountryFlag(name){
+  const c = getCountryObj(name);
+  return c ? c.f : '';
+}
+
+function getPlayerFlagSource(){
+  if(S.player.flagImg) return { kind:'photo', value:S.player.flagImg };
+  if(S.player.main){
+    const c = getCountryObj(S.player.main);
+    if(c) return { kind:'country', code:c.code, value:c.f, country:c.n };
+  }
+  return { kind:'emoji', value:S.player.flag || '✡️' };
+}
+
+function addTx(type, desc, value, extra){
+  S.transactions.unshift({
+    id: 'TX' + Date.now().toString(36).toUpperCase(),
+    type, desc, value, extra: extra || '',
+    date: new Date().toISOString(), after: S.player.balance
+  });
+  if(S.transactions.length > 200) S.transactions.length = 200;
+}
+
+function nextReceiptId(type){
+  if(type === 'troops'){
+    S.seqT = (S.seqT || 0) + 1;
+    return 'WX6-T-' + String(S.seqT).padStart(4,'0');
+  }
+  S.seqP = (S.seqP || 0) + 1;
+  return 'WX6-P-' + String(S.seqP).padStart(4,'0');
+}
+function createReceipt(data){
+  const type = data.type || 'country';
+  const mainCountry = S.player.main || '';
+  const mainFlag = mainCountry ? getCountryFlag(mainCountry) : '';
+  const mainCode = mainCountry ? getCountryCode(mainCountry) : '';
+  const r = {
+    id: nextReceiptId(type),
+    type,
+    buyer: S.player.name || 'Jogador',
+    product: data.product,
+    country: data.country || '',
+    flag: data.flag || '',
+    code: data.code || '',
+    troops: data.troops || 0,
+    value: data.value,
+    privacy: data.privacy || 'public',
+    playerMain: mainCountry,
+    playerMainFlag: mainFlag,
+    playerMainCode: mainCode,
+    date: new Date().toISOString(),
+    status: 'COMPRA APROVADA'
+  };
+  S.receipts.unshift(r);
+  if(S.receipts.length > 100) S.receipts.length = 100;
+  return r;
+}
+function receiptText(r){
+  const {data, hora} = dtParts(r.date);
+  const L = '━━━━━━━━━━━━━━━━━━━━';
+  const priv = r.privacy === 'private';
+  const modLine = priv ? '🔒 Modo: PRIVADO' : '🌐 Modo: PÚBLICO';
+  let t = '';
+
+  if(r.type === 'troops'){
+    const pais = r.playerMain || '—';
+    const pf = r.playerMainFlag ? ' ' + r.playerMainFlag : '';
+    t += L + '\n';
+    t += 'WORLD X 6\n';
+    t += 'COMPROVANTE DE TROPAS\n';
+    t += L + '\n\n';
+    t += '🧾 Nº: ' + r.id + '\n\n';
+    t += '👤 Comprador: ' + r.buyer + '\n\n';
+    t += '🌎 País: ' + pais + pf + '\n\n';
+    t += '🪖 Quantidade adquirida: ' + r.troops + ' tropas\n\n';
+    t += '💰 Valor pago: ' + money(r.value) + '\n\n';
+    t += modLine + '\n\n';
+    t += '📅 Data: ' + data + '\n\n';
+    t += '🕒 Horário: ' + hora + '\n\n';
+    t += L + '\n';
+    t += 'STATUS: COMPRA APROVADA\n\n';
+    t += 'As tropas foram adicionadas ao estoque do comprador.\n\n';
+    t += '   WORLD X 6 • 2027\n\n';
+    t += L + '\n';
+  } else {
+    t += L + '\n';
+    t += 'WORLD X 6\n';
+    t += 'COMPROVANTE DE PAÍS\n';
+    t += L + '\n\n';
+    t += '🧾 Nº: ' + r.id + '\n\n';
+    t += '👤 Comprador: ' + r.buyer + '\n\n';
+    t += '🌎 País adquirido: ' + r.country + '\n\n';
+    t += '🚩 Bandeira: ' + r.flag + '\n\n';
+    t += '💰 Valor pago: ' + money(r.value) + '\n\n';
+    t += modLine + '\n\n';
+    t += '📅 Data: ' + data + '\n\n';
+    t += '🕒 Horário: ' + hora + '\n\n';
+    t += L + '\n';
+    t += 'STATUS: COMPRA APROVADA\n\n';
+    t += 'O país foi registrado na conta do comprador.\n\n';
+    t += '   WORLD X 6 • 2027\n\n';
+    t += L + '\n';
+  }
+  return t;
+}
+
+let pendingPurchase = null;
+function openPrivacyModal(purchase){
+  pendingPurchase = purchase;
+  document.getElementById('modalProduct').textContent = purchase.label;
+  document.getElementById('modalPrice').textContent   = money(purchase.price);
+  document.getElementById('modalIcon').textContent    = purchase.icon || '🛒';
+  document.getElementById('privacyModal').classList.add('show');
+}
+function closePrivacyModal(){
+  pendingPurchase = null;
+  document.getElementById('privacyModal').classList.remove('show');
+}
+function confirmPurchase(mode){
+  if(!pendingPurchase) return;
+  const p = pendingPurchase;
+  closePrivacyModal();
+  if(p.type === 'country') executeBuyCountry(p.name, mode);
+  else if(p.type === 'troops') executeBuyTroops(p.qty, p.price, mode);
+}
+document.getElementById('modalCancel').addEventListener('click', closePrivacyModal);
+document.getElementById('privacyModal').addEventListener('click', e => {
+  if(e.target.id === 'privacyModal') closePrivacyModal();
+});
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => confirmPurchase(btn.dataset.mode));
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && document.getElementById('privacyModal').classList.contains('show')) closePrivacyModal();
+});
+
+function buyCountry(name){
+  const c = COUNTRIES.find(x => x.n === name);
+  if(!c) return;
+  if(S.player.countries.includes(c.n)){ toast('Você já possui ' + c.n + '!', true); return; }
+  if(S.player.balance < c.p){ toast('Saldo insuficiente para adquirir ' + c.n + '.', true); return; }
+  openPrivacyModal({
+    type:'country', name:c.n,
+    label:c.f + ' ' + c.n,
+    price:c.p, icon:'🌎'
+  });
+}
+function executeBuyCountry(name, mode){
+  const c = COUNTRIES.find(x => x.n === name);
+  if(!c) return;
+  S.player.balance -= c.p;
+  S.player.countries.push(c.n);
+  addTx('compra', 'Compra de país: ' + c.n + ' (' + (mode === 'private' ? '🔒' : '🌐') + ')', -c.p);
+  const r = createReceipt({
+    type:'country',
+    product:'Território — ' + c.n,
+    country:c.n, flag:c.f, code:c.code, value:c.p, privacy:mode
+  });
+  saveState(); renderAll();
+  toast('✅ ' + c.n + ' adquirido! Comprovante ' + r.id + ' — ' + (mode === 'private' ? '🔒 PRIVADO' : '🌐 PÚBLICO'));
+  showReceiptPopup(r);
+  maybeShowRatingAfterAction();
+}
+function buyTroops(qty, price){
+  if(S.player.balance < price){ toast('Saldo insuficiente para comprar ' + qty + ' tropas.', true); return; }
+  openPrivacyModal({
+    type:'troops', qty, price,
+    label: qty + ' tropas',
+    icon:'🪖'
+  });
+}
+function executeBuyTroops(qty, price, mode){
+  S.player.balance -= price;
+  S.player.troops += qty;
+  addTx('compra', 'Compra de tropas (' + (mode === 'private' ? '🔒' : '🌐') + ')', -price, '+' + qty + ' tropas');
+  const r = createReceipt({
+    type:'troops',
+    product: qty + ' tropas',
+    troops: qty, value: price, privacy: mode
+  });
+  saveState(); renderAll();
+  toast('✅ +' + qty + ' tropas! Comprovante ' + r.id + ' — ' + (mode === 'private' ? '🔒 PRIVADO' : '🌐 PÚBLICO'));
+  showReceiptPopup(r);
+  maybeShowRatingAfterAction();
+}
+function showReceiptPopup(r){
+  setTimeout(()=>{
+    const el = document.querySelector('[data-receipt="' + r.id + '"]');
+    if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
+  }, 300);
+}
+
+function handleFlagFile(file){
+  if(!file) return;
+  if(!file.type.startsWith('image/')){ toast('Escolha um arquivo de imagem.', true); return; }
+  if(file.size > 8 * 1024 * 1024){ toast('Imagem muito grande. Use até 8 MB.', true); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      try{
+        const MAX = 256;
+        let w = img.width, h = img.height;
+        if(w > MAX || h > MAX){
+          if(w > h){ h = Math.round(h * MAX / w); w = MAX; }
+          else     { w = Math.round(w * MAX / h); h = MAX; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        S.player.flagImg = dataUrl;
+        saveState(); renderAvatar(); renderFlagPreview(); updateProfileHints();
+        toast('📷 Foto personalizada ativa.');
+      }catch(err){ toast('Não foi possível processar a imagem.', true); }
+    };
+    img.onerror = () => toast('Imagem inválida.', true);
+    img.src = e.target.result;
+  };
+  reader.onerror = () => toast('Erro ao ler o arquivo.', true);
+  reader.readAsDataURL(file);
+}
+function removeFlagImage(){
+  if(!S.player.flagImg){ toast('Nenhuma foto para remover.', true); return; }
+  S.player.flagImg = '';
+  saveState(); renderAvatar(); renderFlagPreview(); updateProfileHints();
+  toast('🗑️ Foto removida. Bandeira do país voltou.');
+}
+
+let spinning = false;
+let spinCount = 0;
+
+function buildWheel(){
+  const wheel = document.getElementById('wheel');
+  wheel.innerHTML = '';
+  PRIZES.forEach((p, i) => {
+    const span = document.createElement('span');
+    const angle = i * 45 + 22.5;
+    span.textContent = p.label;
+    span.className = (i % 2 === 0) ? 'light' : 'dark';
+    span.style.transform =
+      'translate(-50%,-50%) rotate(' + angle + 'deg) translateY(-112px)';
+    wheel.appendChild(span);
+  });
+}
+function spin(){
+  if(spinning) return;
+  if(S.player.balance < SPIN_COST){
+    toast('Saldo insuficiente! O giro custa ' + money(SPIN_COST) + '.', true); return;
+  }
+  spinning = true;
+  const btn = document.getElementById('spinBtn');
+  btn.disabled = true; btn.textContent = '🎲 GIRANDO...';
+
+  S.player.balance -= SPIN_COST;
+  addTx('roleta', 'Giro da roleta', -SPIN_COST);
+  saveState(); renderBalance();
+
+  const idx = Math.floor(Math.random() * 8);
+  const segCenter = idx * 45 + 22.5;
+  spinCount++;
+  const rot = 360 * 6 * spinCount - segCenter;
+  document.getElementById('wheel').style.transform = 'rotate(' + rot + 'deg)';
+  document.getElementById('rouletteResult').textContent = 'Girando...';
+
+  setTimeout(() => {
+    const prize = PRIZES[idx];
+    let msg = '', detail = '';
+    if(prize.type === 'cash'){
+      S.player.balance += prize.v;
+      msg = '💰 Você ganhou ' + money(prize.v) + '!';
+      detail = '+' + fmt(prize.v) + ' WX$';
+    } else if(prize.type === 'troops'){
+      S.player.troops += prize.v;
+      msg = '🪖 Você ganhou ' + prize.v + ' tropas!';
+      detail = '+' + prize.v + ' tropas';
+    } else {
+      msg = '❌ Nada desta vez... tente novamente!';
+      detail = 'Sem prêmio';
+    }
+    S.transactions.unshift({
+      id: 'TX' + Date.now().toString(36).toUpperCase(),
+      type: 'giro',
+      desc: 'Resultado do giro: ' + prize.label,
+      value: prize.type === 'cash' ? prize.v : 0,
+      extra: detail, date: new Date().toISOString(),
+      after: S.player.balance
+    });
+    if(S.transactions.length > 200) S.transactions.length = 200;
+    saveState(); renderAll();
+    document.getElementById('rouletteResult').textContent = msg;
+    toast(msg);
+    spinning = false;
+    btn.disabled = false; btn.textContent = '🎰 GIRAR A ROLETA';
+  }, 4700);
+}
+
+function renderAvatar(){
+  const chipFlag = document.getElementById('chipFlag');
+  const logoMark = document.getElementById('logoMark');
+  const chipName = document.getElementById('chipName');
+
+  const src = getPlayerFlagSource();
+
+  if(src.kind === 'photo'){
+    chipFlag.innerHTML = '<img src="' + src.value + '" alt="bandeira">';
+    logoMark.innerHTML = '<img src="' + src.value + '" alt="bandeira">';
+  } else if(src.kind === 'country'){
+    chipFlag.innerHTML = flagHTML(src.code, src.value, 80);
+    logoMark.innerHTML = flagHTML(src.code, src.value, 80);
+  } else {
+    chipFlag.textContent = src.value;
+    logoMark.textContent = src.value;
+  }
+  chipName.textContent = S.player.name || 'Jogador';
+}
+function renderFlagPreview(){
+  const box = document.getElementById('flagPreview');
+  const src = getPlayerFlagSource();
+  if(src.kind === 'photo'){
+    box.innerHTML = '<img src="' + src.value + '" alt="bandeira">';
+  } else if(src.kind === 'country'){
+    box.innerHTML = flagHTML(src.code, src.value, 160);
+  } else {
+    box.textContent = src.value;
+  }
+}
+function updateProfileHints(){
+  const mainHint = document.getElementById('mainHint');
+  const flagHint = document.getElementById('flagHint');
+  const emojiInput = document.getElementById('inpFlag');
+
+  if(S.player.flagImg){
+    mainHint.textContent = '📷 Foto personalizada ativa — ela substitui a bandeira do país.';
+    mainHint.className = 'field-hint warn';
+  } else if(S.player.main){
+    const c = getCountryObj(S.player.main);
+    if(c){
+      mainHint.textContent = '✅ Sua bandeira atual: ' + c.f + ' (' + c.n + ') — imagem real carregada do catálogo.'

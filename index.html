@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORLD X 6 STORE — Edição Especial 2027</title>
+<style>
+:root{
+  --gold:#d4af37; --gold-l:#f7e08a; --gold-d:#8b6914;
+  --bg:#070707; --panel:#101010; --panel-2:#151515;
+  --border:rgba(212,175,55,.28);
+  --txt:#e9e2d0; --muted:#9b9482;
+  --green:#4ade80; --red:#f87171; --blue:#60a5fa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(1000px 500px at 50% -10%, rgba(212,175,55,.13), transparent 60%),
+    radial-gradient(700px 400px at 100% 100%, rgba(212,175,55,.07), transparent 60%),
+    var(--bg);
+  color:var(--txt); min-height:100vh; padding-bottom:60px;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.serif{font-family:Georgia,'Times New Roman',serif;letter-spacing:.5px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0c0c0c}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--gold-d),var(--gold));border-radius:9px}
+
+header{
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(212,175,55,.08),transparent);
+  position:sticky;top:0;z-index:50; backdrop-filter:blur(10px);
+}
+.hwrap{max-width:1180px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{
+  width:46px;height:46px;border-radius:12px;
+  background:linear-gradient(145deg,#1c1c1c,#000);
+  border:1px solid var(--border);display:grid;place-items:center;
+  font-size:22px;color:var(--gold);box-shadow:0 0 22px rgba(212,175,55,.25);
+  overflow:hidden;
+}
+.logo-mark img{width:100%;height:100%;object-fit:cover;border-radius:11px}
+.logo-mark span.flag-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+.logo-mark span.flag-wrap img{width:32px;height:auto;border-radius:3px;object-fit:contain;}
+.logo-text b{
+  display:block;font-family:Georgia,serif;font-size:19px;
+  background:linear-gradient(90deg,var(--gold-l),var(--gold),var(--gold-d));
+  -webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:2px;
+}
+.logo-text span{font-size:10px;color:var(--muted);letter-spacing:3px}
+.chips{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.chip{
+  display:flex;align-items:center;gap:8px;
+  background:linear-gradient(145deg,#141414,#0a0a0a);
+  border:1px solid var(--border);border-radius:999px;padding:8px 15px;
+  font-size:13px;white-space:nowrap;
+}
+.chip b{color:var(--gold-l);font-weight:600}
+.chip .ico{font-size:15px;display:inline-flex;align-items:center;justify-content:center;}
+.chip .ico img{width:22px;height:16px;border-radius:3px;object-fit:cover;border:1px solid var(--gold);}
+.chip .ico span.flag-wrap{display:inline-flex;}
+.chip .ico span.flag-wrap img{width:22px;height:16px;border-radius:3px;object-fit:cover;border:1px solid var(--gold);}
+.flag-wrap{display:inline-flex;align-items:center;justify-content:center;}
+
+nav{max-width:1180px;margin:0 auto;padding:0 18px 12px;display:flex;gap:8px;overflow-x:auto;}
+nav button{
+  background:transparent;border:1px solid transparent;color:var(--muted);
+  padding:9px 16px;border-radius:10px;cursor:pointer;font-size:13.5px;
+  font-weight:600;white-space:nowrap;transition:.2s;letter-spacing:.4px;font-family:inherit;
+}
+nav button:hover{color:var(--gold-l);background:rgba(212,175,55,.06)}
+nav button.active{
+  color:#0a0a0a;background:linear-gradient(135deg,var(--gold-l),var(--gold));
+  border-color:var(--gold);box-shadow:0 4px 18px rgba(212,175,55,.3);
+}
+
+main{max-width:1180px;margin:0 auto;padding:24px 18px}
+section{display:none;animation:fade .35s ease}
+section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.title{font-size:22px;color:var(--gold-l);margin-bottom:6px;display:flex;align-items:center;gap:10px;}
+.subtitle{color:var(--muted);font-size:13px;margin-bottom:22px}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:18px 0}
+
+.hero{
+  display:flex;gap:26px;align-items:center;flex-wrap:wrap;
+  background:linear-gradient(135deg,rgba(212,175,55,.09),rgba(0,0,0,.5));
+  border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:26px;
+  box-shadow:0 10px 40px rgba(0,0,0,.6);
+}
+.hero-txt{flex:1;min-width:260px}
+.hero-txt h2{font-size:26px;color:var(--gold-l);margin-bottom:8px;text-shadow:0 0 26px rgba(212,175,55,.35);}
+.hero-txt p{color:var(--muted);font-size:14px;line-height:1.7}
+.hero-txt .tag{
+  display:inline-block;margin-top:12px;font-size:11px;letter-spacing:2px;
+  color:var(--gold);border:1px solid var(--border);border-radius:999px;
+  padding:5px 14px;background:rgba(212,175,55,.07);
+}
+.guardian{width:150px;flex:0 0 auto;display:grid;place-items:center;
+  filter:drop-shadow(0 0 22px rgba(212,175,55,.35));animation:float 5s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.guardian svg{width:100%;height:auto}
+
+.grid{display:grid;gap:16px}
+.grid.countries{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}
+.card{
+  background:linear-gradient(150deg,var(--panel-2),var(--panel));
+  border:1px solid var(--border);border-radius:16px;padding:18px;
+  position:relative;overflow:hidden;transition:.25s;
+}
+.card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(300px 120px at 50% 0%,rgba(212,175,55,.12),transparent 70%);
+  opacity:0;transition:.25s;pointer-events:none;
+}
+.card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 12px 34px rgba(0,0,0,.65)}
+.card:hover::before{opacity:1}
+.card .flag{
+  display:flex;align-items:center;justify-content:center;
+  height:64px;margin-bottom:12px;font-size:42px;line-height:1;
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,.8));
+}
+.card .flag img{max-width:76px;max-height:52px;width:auto;height:auto;border-radius:4px;display:block;}
+.card .flag span.flag-wrap img{max-width:76px;max-height:52px;width:auto;height:auto;border-radius:4px;}
+.card h3{text-align:center;font-size:16px;color:var(--gold-l);margin-bottom:4px}
+.card .price{text-align:center;font-size:15px;font-weight:700;color:var(--gold);margin-bottom:14px;letter-spacing:.5px;}
+.card ul{list-style:none;font-size:11.5px;margin-bottom:15px}
+.card ul li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed rgba(212,175,55,.14);}
+.card ul li:last-child{border-bottom:none}
+.card ul li span{color:var(--muted)}
+.card ul li b{color:#cfc7b3;font-weight:600;text-align:right}
+.card.owned{border-color:var(--green);box-shadow:0 0 0 1px rgba(74,222,128,.25) inset}
+.card.owned::after{
+  content:'✔ ADQUIRIDO';position:absolute;top:10px;right:-32px;
+  background:var(--green);color:#04220f;font-size:9px;font-weight:800;
+  padding:4px 36px;transform:rotate(38deg);letter-spacing:1px;
+}
+
+button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s;font-weight:700;letter-spacing:.5px;}
+.btn-gold{
+  width:100%;padding:11px;font-size:12.5px;
+  background:linear-gradient(135deg,var(--gold-l),var(--gold));
+  color:#1a1400;border:none;box-shadow:0 4px 18px rgba(212,175,55,.28);
+}
+.btn-gold:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+.btn-gold:disabled{background:#1b1b1b;color:#5c5c5c;box-shadow:none;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--gold-l);padding:8px 14px;font-size:12px;}
+.btn-ghost:hover{background:rgba(212,175,55,.1);border-color:var(--gold)}
+.btn-red{background:transparent;border:1px solid rgba(248,113,113,.4);color:var(--red);padding:8px 14px;font-size:12px;}
+.btn-red:hover{background:rgba(248,113,113,.12)}
+.btn-wa{background:linear-gradient(135deg,#25d366,#128c7e);border:none;color:#fff;padding:8px 14px;font-size:12px;}
+.btn-wa:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-dc{background:linear-gradient(135deg,#7289da,#4752c4);border:none;color:#fff;padding:8px 14px;font-size:12px;}
+.btn-dc:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+.search{
+  width:100%;padding:12px 16px;border-radius:12px;
+  background:#0d0d0d;border:1px solid var(--border);color:var(--txt);
+  font-family:inherit;font-size:14px;margin-bottom:20px;outline:none;transition:.2s;
+}
+.search:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.12)}
+.search::placeholder{color:#5a5548}
+
+.troop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.troop-card{
+  background:linear-gradient(150deg,#171717,#0b0b0b);
+  border:1px solid var(--border);border-radius:18px;padding:26px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.troop-card::after{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:conic-gradient(from 0deg,transparent,rgba(212,175,55,.1),transparent 30%);
+  animation:spin 7s linear infinite;pointer-events:none;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.troop-card .big{font-size:46px;margin-bottom:8px;position:relative;z-index:1}
+.troop-card h3{font-size:20px;color:var(--gold-l);margin-bottom:6px;position:relative;z-index:1}
+.troop-card .p{font-size:24px;font-weight:800;color:var(--gold);margin-bottom:6px;position:relative;z-index:1}
+.troop-card small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:16px;position:relative;z-index:1}
+.troop-card .btn-gold{position:relative;z-index:1}
+
+.roulette-wrap{display:flex;gap:34px;align-items:center;justify-content:center;flex-wrap:wrap}
+.wheel-box{position:relative;width:340px;height:340px;flex:0 0 auto}
+.wheel{
+  width:100%;height:100%;border-radius:50%;position:relative;
+  border:7px solid var(--gold);
+  box-shadow:0 0 0 6px #0b0b0b,0 0 0 8px var(--gold-d),0 0 55px rgba(212,175,55,.45);
+  transition:transform 4.6s cubic-bezier(.15,.9,.25,1);
+  background:conic-gradient(
+    #d4af37 0deg 45deg,#141414 45deg 90deg,#d4af37 90deg 135deg,#141414 135deg 180deg,
+    #d4af37 180deg 225deg,#141414 225deg 270deg,#d4af37 270deg 315deg,#141414 315deg 360deg
+  );
+}
+.wheel span{
+  position:absolute;left:50%;top:50%;width:140px;transform-origin:center center;
+  text-align:center;font-size:10.5px;font-weight:800;letter-spacing:.4px;
+  pointer-events:none;line-height:1.3;
+}
+.wheel .dark{color:#f0e3b0}
+.wheel .light{color:#1a1400}
+.pointer{
+  position:absolute;top:-16px;left:50%;transform:translateX(-50%);
+  width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;
+  border-top:28px solid var(--gold);z-index:5;filter:drop-shadow(0 3px 8px rgba(0,0,0,.9));
+}
+.hub{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:74px;height:74px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#2a2a2a,#000);
+  border:3px solid var(--gold);display:grid;place-items:center;
+  font-size:24px;color:var(--gold);z-index:4;box-shadow:0 0 25px rgba(212,175,55,.5);
+}
+.roulette-panel{flex:1;min-width:260px;max-width:400px}
+.roulette-panel .box{
+  background:linear-gradient(150deg,#151515,#0a0a0a);
+  border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:14px;
+}
+.roulette-panel .box h4{font-size:12px;color:var(--muted);letter-spacing:2px;margin-bottom:10px;font-weight:600}
+.result-big{font-size:19px;color:var(--gold-l);font-family:Georgia,serif;min-height:28px}
+
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.stat{
+  background:linear-gradient(150deg,#151515,#0a0a0a);
+  border:1px solid var(--border);border-radius:14px;padding:18px;
+  display:flex;align-items:center;gap:14px;
+}
+.stat .ico{
+  width:44px;height:44px;border-radius:11px;display:grid;place-items:center;
+  background:rgba(212,175,55,.1);border:1px solid var(--border);font-size:20px;
+}
+.stat small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.5px;margin-bottom:3px}
+.stat b{font-size:17px;color:var(--gold-l);font-family:Georgia,serif}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11px;letter-spacing:1.5px;color:var(--muted);margin-bottom:7px;font-weight:600}
+.field input,.field select{
+  width:100%;padding:11px 14px;border-radius:10px;
+  background:#0d0d0d;border:1px solid var(--border);color:var(--txt);
+  font-family:inherit;font-size:14px;outline:none;transition:.2s;
+}
+.field input:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.1)}
+.field input:disabled{opacity:.5;cursor:not-allowed}
+.field-hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+.field-hint.ok{color:var(--green)}
+.field-hint.warn{color:var(--gold)}
+
+.flag-upload{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.flag-preview{
+  width:82px;height:82px;border-radius:16px;
+  background:linear-gradient(145deg,#141414,#0a0a0a);
+  border:1px solid var(--border);display:grid;place-items:center;
+  font-size:38px;overflow:hidden;flex:0 0 auto;
+  box-shadow:0 0 22px rgba(212,175,55,.15);
+  padding:6px;
+}
+.flag-preview img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.flag-preview img.flag-img{object-fit:contain;padding:0;background:transparent;border-radius:6px}
+.flag-preview span.flag-wrap{width:100%;height:100%;}
+.flag-preview span.flag-wrap img{width:100%;height:100%;object-fit:contain;border-radius:6px;}
+.flag-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.receipt{
+  background:linear-gradient(150deg,#141414,#0a0a0a);
+  border:1px solid var(--border);border-radius:14px;
+  padding:18px;margin-bottom:14px;position:relative;
+  font-family:'Courier New',monospace;
+}
+.receipt::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--gold-l),var(--gold-d));border-radius:14px 0 0 14px;
+}
+.receipt.private{border-color:rgba(96,165,250,.35)}
+.receipt.private::before{background:linear-gradient(180deg,#93c5fd,#1e40af)}
+.receipt-head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;flex-wrap:wrap;margin-bottom:12px;
+  padding-bottom:10px;border-bottom:1px dashed rgba(212,175,55,.2);
+}
+.receipt-head b{color:var(--gold-l);font-size:13px;letter-spacing:1px}
+.receipt-head .status{
+  font-size:10px;padding:3px 10px;border-radius:999px;
+  background:rgba(74,222,128,.14);color:var(--green);
+  border:1px solid rgba(74,222,128,.35);font-weight:700;letter-spacing:1px;
+}
+.privacy-badge.priv{background:rgba(96,165,250,.14)!important;color:var(--blue)!important;border-color:rgba(96,165,250,.4)!important;}
+.privacy-badge.pub{background:rgba(74,222,128,.14)!important;color:var(--green)!important;border-color:rgba(74,222,128,.35)!important;}
+.receipt-row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:4px 0;color:#b8b1a0}
+.receipt-row span:first-child{color:var(--muted)}
+.receipt-row span:last-child{color:#ddd6c4;text-align:right;display:inline-flex;align-items:center;gap:6px;justify-content:flex-end;}
+.receipt-row span:last-child img{width:22px;height:auto;border-radius:2px;vertical-align:middle;}
+.receipt-actions{
+  display:flex;gap:8px;margin-top:14px;padding-top:12px;
+  border-top:1px dashed rgba(212,175,55,.2);flex-wrap:wrap;
+}
+
+.empty{
+  text-align:center;padding:50px 20px;color:var(--muted);font-size:14px;
+  border:1px dashed var(--border);border-radius:16px;background:rgba(255,255,255,.012);
+}
+.empty .big{font-size:40px;display:block;margin-bottom:12px;opacity:.5}
+
+.tx{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:12px 15px;border-radius:11px;margin-bottom:8px;
+  background:#0d0d0d;border:1px solid rgba(212,175,55,.14);font-size:13px;
+}
+.tx .l small{display:block;color:var(--muted);font-size:10.5px;margin-top:3px;letter-spacing:.5px}
+.tx .v{font-weight:700;font-family:Georgia,serif;white-space:nowrap}
+.tx .v.neg{color:var(--red)}
+.tx .v.pos{color:var(--green)}
+
+#toast{
+  position:fixed;bottom:26px;left:50%;transform:translate(-50%,140%);
+  background:linear-gradient(135deg,#1b1b1b,#0b0b0b);
+  border:1px solid var(--gold);color:var(--gold-l);
+  padding:14px 26px;border-radius:12px;font-size:13.5px;font-weight:600;
+  box-shadow:0 12px 40px rgba(0,0,0,.8),0 0 26px rgba(212,175,55,.25);
+  z-index:999;transition:transform .4s cubic-bezier(.2,1.2,.3,1);max-width:90vw;text-align:center;
+}
+#toast.show{transform:translate(-50%,0)}
+#toast.err{border-color:var(--red);color:var(--red);box-shadow:0 12px 40px rgba(0,0,0,.8),0 0 26px rgba(248,113,113,.2)}
+
+.credits{
+  text-align:center;padding:50px 20px;
+  border:1px solid var(--border);border-radius:18px;
+  background:linear-gradient(150deg,rgba(212,175,55,.07),rgba(0,0,0,.4));
+}
+.credits .emblem{font-size:52px;color:var(--gold);margin-bottom:16px;
+  text-shadow:0 0 32px rgba(212,175,55,.6);display:block}
+.credits h2{font-size:24px;color:var(--gold-l);letter-spacing:3px;margin-bottom:8px}
+.credits p{color:var(--muted);font-size:13px;line-height:2}
+.credits .line{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:22px auto;max-width:340px}
+.credits-block{margin:22px auto;max-width:420px;}
+.credits-block small{display:block;font-size:10.5px;letter-spacing:2.5px;color:var(--muted);margin-bottom:6px;font-weight:600;}
+.credits-block b{
+  display:block;font-family:Georgia,'Times New Roman',serif;font-size:22px;letter-spacing:3px;
+  background:linear-gradient(90deg,var(--gold-l),var(--gold),var(--gold-d));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 22px rgba(212,175,55,.25);
+}
+
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);
+  z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.show{display:flex;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{
+  background:linear-gradient(150deg,#181818,#0b0b0b);
+  border:1px solid var(--gold);border-radius:18px;padding:28px;
+  max-width:440px;width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,.9),0 0 40px rgba(212,175,55,.2);
+  animation:popIn .3s cubic-bezier(.2,1.2,.3,1);
+}
+@keyframes popIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-header{text-align:center;margin-bottom:20px}
+.modal-icon{font-size:32px;display:block;margin-bottom:8px}
+.modal-header h3{font-size:18px;color:var(--gold-l);letter-spacing:2px;font-family:Georgia,serif}
+.modal-product{
+  background:rgba(0,0,0,.4);border:1px solid rgba(212,175,55,.2);
+  border-radius:10px;padding:14px;margin-bottom:20px;
+}
+.modal-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0}
+.modal-row span{color:var(--muted)}
+.modal-row b{color:var(--gold-l);font-family:Georgia,serif}
+.modal-question{text-align:center;font-size:12px;letter-spacing:1.5px;color:var(--muted);margin-bottom:14px;font-weight:600}
+.modal-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mode-btn{
+  background:#0d0d0d;border:2px solid var(--border);border-radius:12px;
+  padding:16px 10px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:.2s;font-family:inherit;
+}
+.mode-btn:hover{transform:translateY(-2px)}
+.mode-btn.private:hover{border-color:var(--blue);background:rgba(96,165,250,.08)}
+.mode-btn.public:hover{border-color:var(--green);background:rgba(74,222,128,.08)}
+.mode-icon{font-size:24px}
+.mode-btn b{font-size:12px;letter-spacing:1.5px}
+.mode-btn.private b{color:var(--blue)}
+.mode-btn.public b{color:var(--green)}
+.mode-btn small{font-size:10px;color:var(--muted)}
+.modal-box .btn-ghost{width:100%;margin-top:4px}
+
+.stars{display:flex;justify-content:center;gap:6px;margin:10px 0 16px}
+.star{
+  font-size:40px;color:#2a2a2a;cursor:pointer;transition:.2s;
+  user-select:none;line-height:1;
+}
+.star:hover,.star.active{color:var(--gold);text-shadow:0 0 18px rgba(212,175,55,.6);transform:scale(1.1)}
+.rating-msg{text-align:center;color:var(--gold-l);font-size:13px;font-weight:600;min-height:20px}
+
+@media(max-width:640px){
+  .hwrap{padding:12px}
+  .chips{width:100%;margin-left:0;justify-content:space-between}
+  .chip{font-size:12px;padding:7px 12px}
+  .hero{padding:18px}
+  .hero-txt h2{font-size:21px}
+  .guardian{width:110px}
+  .wheel-box{width:290px;height:290px}
+  .wheel span{width:118px;font-size:9.5px}
+  .title{font-size:19px}
+  .receipt-actions{gap:6px}
+  .btn-wa,.btn-dc{padding:7px 10px;font-size:11px;flex:1}
+  .btn-ghost{padding:7px 10px;font-size:11px}
+  .card .flag{height:52px}
+  .card .flag img,.card .flag span.flag-wrap img{max-width:64px;max-height:42px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div class="logo">
+      <div class="logo-mark" id="logoMark">✡</div>
+      <div class="logo-text">
+        <b>WORLD X 6</b>
+        <span>STORE • 2027</span>
+      </div>
+    </div>
+    <div class="chips">
+      <div class="chip"><span class="ico" id="chipFlag">✡️</span> <b id="chipName">Jogador</b></div>
+      <div class="chip"><span class="ico">💰</span> Saldo: <b id="chipBalance">—</b></div>
+      <div class="chip"><span class="ico">🪖</span> Tropas: <b id="chipTroops">0</b></div>
+    </div>
+  </div>
+  <nav>
+    <button data-tab="loja" class="active">🌍 Países</button>
+    <button data-tab="tropas">🪖 Tropas</button>
+    <button data-tab="roleta">🎰 Roleta</button>
+    <button data-tab="perfil">👤 Perfil</button>
+    <button data-tab="comprovantes">🧾 Comprovantes</button>
+    <button data-tab="mural">🌐 Mural Público</button>
+    <button data-tab="creditos">🏷️ Créditos</button>
+  </nav>
+</header>
+
+<main>
+
+  <section id="loja" class="active">
+    <div class="hero">
+      <div class="hero-txt">
+        <h2>Bem-vindo à WORLD X 6 STORE</h2>
+        <p>Loja preparada e organizada especialmente para <b>2027</b>. Você começa com <b style="color:var(--gold-l)">1 Trilhão de WX$</b>. Adquira territórios, monte seu exército, gire a roleta e construa seu império. No seu <b>Perfil</b> você escolhe qual país você é — e sua bandeira é a dele, sempre sincronizada.</p>
+        <span class="tag">EDIÇÃO ESPECIAL 2027</span>
+      </div>
+      <div class="guardian">
+        <svg viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f7e08a"/>
+              <stop offset="50%" stop-color="#d4af37"/>
+              <stop offset="100%" stop-color="#8b6914"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="40" r="23" fill="#131313" stroke="url(#gg)" stroke-width="2.5"/>
+          <circle cx="52" cy="38" r="2.6" fill="#d4af37"/>
+          <circle cx="68" cy="38" r="2.6" fill="#d4af37"/>
+          <path d="M53 48 Q60 54 67 48" stroke="url(#gg)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M28 152 Q28 84 60 78 Q92 84 92 152 Z" fill="#131313" stroke="url(#gg)" stroke-width="2.5"/>
+          <g transform="translate(60,116) scale(1)" fill="none" stroke="url(#gg)" stroke-width="2" stroke-linejoin="round">
+            <polygon points="0,-13 11.3,6.5 -11.3,6.5"/>
+            <polygon points="0,13 11.3,-6.5 -11.3,-6.5"/>
+          </g>
+          <path d="M60 88 L60 100" stroke="url(#gg)" stroke-width="1.6"/>
+        </svg>
+      </div>
+    </div>
+
+    <h2 class="title">🌍 Catálogo de Países</h2>
+    <p class="subtitle">Países disponíveis para compra com <b>bandeiras reais</b> em imagem. A bandeira do país que você escolher como seu (no Perfil) será exibida automaticamente.</p>
+    <input class="search" id="searchCountry" placeholder="🔍 Buscar país...">
+    <div class="grid countries" id="countryGrid"></div>
+  </section>
+
+  <section id="tropas">
+    <h2 class="title">🪖 Loja de Tropas</h2>
+    <p class="subtitle">Adquira soldados para o seu país. As tropas compradas são adicionadas automaticamente ao seu estoque.</p>
+    <div class="troop-grid">
+      <div class="troop-card">
+        <div class="big">🪖</div>
+        <h3>10 TROPAS</h3>
+        <div class="p">100 WX$</div>
+        <small>Pelotão básico de infantaria</small>
+        <button class="btn-gold" data-troops="10" data-price="100">COMPRAR 10 TROPAS</button>
+      </div>
+      <div class="troop-card">
+        <div class="big">⚔️</div>
+        <h3>100 TROPAS</h3>
+        <div class="p">1.000 WX$</div>
+        <small>Batalhão completo de combate</small>
+        <button class="btn-gold" data-troops="100" data-price="1000">COMPRAR 100 TROPAS</button>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="empty" style="padding:26px">
+      <span class="big">📦</span>
+      Estoque atual: <b style="color:var(--gold-l)" id="troopStock">0</b> tropas
+    </div>
+  </section>
+
+  <section id="roleta">
+    <h2 class="title">🎰 Roleta WORLD X</h2>
+    <p class="subtitle">Gire a roleta e conquiste recompensas em dinheiro e tropas. Custo do giro: <b style="color:var(--gold-l)">150 bi WX$</b></p>
+    <div class="roulette-wrap">
+      <div class="wheel-box">
+        <div class="pointer"></div>
+        <div class="wheel" id="wheel"></div>
+        <div class="hub">✡</div>
+      </div>
+      <div class="roulette-panel">
+        <div class="box">
+          <h4>ÚLTIMO RESULTADO</h4>
+          <div class="result-big" id="rouletteResult">Aguardando giro...</div>
+        </div>
+        <div class="box">
+          <h4>PRÊMIOS POSSÍVEIS</h4>
+          <div class="receipt-row"><span>💰 +100 bi WX$</span><span>🪖 +10 tropas</span></div>
+          <div class="receipt-row"><span>❌ Vazio</span><span>💰 +1 tri WX$</span></div>
+          <div class="receipt-row"><span>💰 +50 bi WX$</span><span>🪖 +100 tropas</span></div>
+          <div class="receipt-row"><span>💰 +250 bi WX$</span><span>🪖 +5 tropas</span></div>
+        </div>
+        <button class="btn-gold" id="spinBtn" style="padding:14px;font-size:14px">🎰 GIRAR A ROLETA</button>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <h3 class="title" style="font-size:16px">📜 Histórico de Giros</h3>
+    <div id="rouletteHistory"></div>
+  </section>
+
+  <section id="perfil">
+    <h2 class="title">👤 Perfil do Jogador</h2>
+    <p class="subtitle">Escolha <b>qual país você é</b>. Sua bandeira será a dele — e se a bandeira desse país mudar na loja, a sua muda junto.</p>
+
+    <div class="profile-grid" style="margin-bottom:24px">
+      <div class="stat"><div class="ico">💰</div><div><small>SALDO</small><b id="pBalance">—</b></div></div>
+      <div class="stat"><div class="ico">🪖</div><div><small>TROPAS</small><b id="pTroops">0</b></div></div>
+      <div class="stat"><div class="ico">🌍</div><div><small>PAÍSES COMPRADOS</small><b id="pCountries">0</b></div></div>
+      <div class="stat"><div class="ico">🧾</div><div><small>COMPRAS</small><b id="pReceipts">0</b></div></div>
+    </div>
+
+    <div class="card" style="padding:24px">
+      <div class="field">
+        <label>NOME DO JOGADOR</label>
+        <input id="inpName" maxlength="24" placeholder="Digite seu nome">
+      </div>
+
+      <div class="field">
+        <label>🌍 QUAL PAÍS VOCÊ É? (define sua bandeira)</label>
+        <select id="inpMain"><option value="">— Escolha um país —</option></select>
+        <p class="field-hint" id="mainHint"></p>
+      </div>
+
+      <div class="field">
+        <label>📷 FOTO PERSONALIZADA (opcional — substitui a bandeira do país)</label>
+        <div class="flag-upload">
+          <div class="flag-preview" id="flagPreview">✡️</div>
+          <div>
+            <div class="flag-actions">
+              <button class="btn-ghost" id="pickFlag">📷 Escolher foto</button>
+              <button class="btn-ghost" id="removeFlag">🗑️ Remover</button>
+            </div>
+            <input type="file" id="flagFile" accept="image/*" style="display:none">
+            <p class="field-hint">Se você enviar uma foto, ela substitui a bandeira do país. Remova para voltar à bandeira do país.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>✡️ BANDEIRA EMOJI (usada só se você não escolher país nem foto)</label>
+        <input id="inpFlag" maxlength="6" placeholder="✡️">
+        <p class="field-hint" id="flagHint"></p>
+      </div>
+
+      <button class="btn-gold" id="saveProfile" style="max-width:220px">💾 SALVAR PERFIL</button>
+    </div>
+
+    <div class="divider"></div>
+    <h3 class="title" style="font-size:16px">💳 Histórico Financeiro</h3>
+    <div id="txList"></div>
+  </section>
+
+  <section id="comprovantes">
+    <h2 class="title">🧾 Comprovantes de Compra</h2>
+    <p class="subtitle">Envie o comprovante para os grupos oficiais da loja no WhatsApp e Discord.</p>
+    <div id="receiptList"></div>
+  </section>
+
+  <section id="mural">
+    <h2 class="title">🌐 Mural Público</h2>
+    <p class="subtitle">Todas as compras feitas em modo <b style="color:var(--green)">🌐 PÚBLICO</b>. Compras privadas 🔒 <b>não</b> aparecem aqui.</p>
+    <div id="muralList"></div>
+  </section>
+
+  <section id="creditos">
+    <div class="credits">
+      <span class="emblem">✡</span>
+      <h2>WORLD X 6</h2>
+      <p style="color:var(--gold);letter-spacing:3px;font-size:12px">CRÉDITOS</p>
+      <div class="line"></div>
+
+      <div class="credits-block">
+        <small>CRIADOR E RESPONSÁVEL</small>
+        <b>JPZ</b>
+      </div>
+      <div class="credits-block">
+        <small>DESENVOLVIMENTO E ORGANIZAÇÃO</small>
+        <b>JPZ</b>
+      </div>
+      <div class="credits-block">
+        <small>GERÊNCIA E ATUALIZAÇÕES</small>
+        <b>JPZ</b>
+      </div>
+      <div class="credits-block">
+        <small>PROJETO</small>
+        <b>WORLD X 6 STORE — 2027</b>
+      </div>
+
+      <div class="line"></div>
+      <p style="font-size:12px;color:var(--muted)">
+        © 2027 WORLD X 6<br>Todos os direitos reservados.
+      </p>
+      <p style="color:var(--gold-l);letter-spacing:3px;font-size:13px;margin-top:18px">
+        FEITO POR <b style="color:var(--gold)">JPZ</b>.
+      </p>
+      <div class="line"></div>
+      <p style="color:var(--gold-l);letter-spacing:2px;font-size:13px">BOAS COMPRAS E UM EXCELENTE 2027!</p>
+
+      <div style="margin-top:26px">
+        <button class="btn-red" id="resetBtn">🗑️ Resetar todos os dados</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="modal-overlay" id="privacyModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-icon" id="modalIcon">🛒</span>
+      <h3>CONFIRMAR COMPRA</h3>
+    </div>
+    <div class="modal-product">
+      <div class="modal-row"><span>Produto</span><b id="modalProduct">—</b></div>
+      <div class="modal-row"><span>Valor</span><b id="modalPrice">—</b></div>
+    </div>
+    <p class="modal-question">Escolha o modo da compra</p>
+    <div class="modal-modes">
+      <button class="mode-btn private" data-mode="private">
+        <span class="mode-icon">🔒</span>
+        <b>PRIVADO</b>
+        <small>Só você vê</small>
+      </button>
+      <button class="mode-btn public" data-mode="public">
+        <span class="mode-icon">🌐</span>
+        <b>PÚBLICO</b>
+        <small>Todos veem</small>
+      </button>
+    </div>
+    <button class="btn-ghost" id="modalCancel">Cancelar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ratingModal">
+  <div class="modal-box" style="max-width:380px">
+    <div class="modal-header">
+      <span class="modal-icon">⭐</span>
+      <h3>AVALIE NOSSA EQUIPE</h3>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:6px">Como foi sua experiência na <b style="color:var(--gold-l)">WORLD X 6 STORE</b>?</p>
+    <div class="stars" id="ratingStars">
+      <span class="star" data-v="1">★</span>
+      <span class="star" data-v="2">★</span>
+      <span class="star" data-v="3">★</span>
+      <span class="star" data-v="4">★</span>
+      <span class="star" data-v="5">★</span>
+    </div>
+    <p class="rating-msg" id="ratingMsg"></p>
+    <button class="btn-ghost" id="ratingClose" style="width:100%;margin-top:10px">✕ Agora não</button>
+  </div>
+</div>
+
+<div id="toast"></div>

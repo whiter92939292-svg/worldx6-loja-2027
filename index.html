@@ -1162,3 +1162,397 @@ function updateProfileHints(){
     const c = getCountryObj(S.player.main);
     if(c){
       mainHint.textContent = '✅ Sua bandeira atual: ' + c.f + ' (' + c.n + ') — imagem real carregada do catálogo.'
+      mainHint.className = 'field-hint ok';
+    }
+  } else {
+    mainHint.textContent = 'Escolha um país acima. Sua bandeira será a dele automaticamente.';
+    mainHint.className = 'field-hint';
+  }
+  if(S.player.main && !S.player.flagImg){
+    emojiInput.disabled = true;
+    emojiInput.placeholder = 'Usando bandeira do país';
+    flagHint.textContent = '🔒 Ignorado enquanto houver país escolhido.';
+    flagHint.className = 'field-hint warn';
+  } else if(S.player.flagImg){
+    emojiInput.disabled = true;
+    emojiInput.placeholder = 'Foto personalizada ativa';
+    flagHint.textContent = '🔒 Ignorado enquanto houver foto personalizada.';
+    flagHint.className = 'field-hint warn';
+  } else {
+    emojiInput.disabled = false;
+    emojiInput.placeholder = '✡️';
+    flagHint.textContent = 'Usado só se você não escolher país nem foto.';
+    flagHint.className = 'field-hint';
+  }
+}
+function renderBalance(){
+  document.getElementById('chipBalance').textContent = money(S.player.balance);
+  document.getElementById('chipTroops').textContent  = S.player.troops.toLocaleString('pt-BR');
+  document.getElementById('pBalance').textContent    = money(S.player.balance);
+  document.getElementById('pTroops').textContent     = S.player.troops.toLocaleString('pt-BR');
+  document.getElementById('pCountries').textContent  = S.player.countries.length;
+  document.getElementById('pReceipts').textContent   = S.receipts.length;
+  document.getElementById('troopStock').textContent  = S.player.troops.toLocaleString('pt-BR');
+}
+function renderCountries(){
+  const q = (document.getElementById('searchCountry').value || '').toLowerCase().trim();
+  const list = COUNTRIES.filter(c => c.n.toLowerCase().includes(q) || c.res.toLowerCase().includes(q));
+  const grid = document.getElementById('countryGrid');
+  if(!list.length){
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><span class="big">🔍</span>Nenhum país encontrado.</div>';
+    return;
+  }
+  grid.innerHTML = list.map(c => {
+    const owned = S.player.countries.includes(c.n);
+    const canAfford = S.player.balance >= c.p;
+    const isMe = S.player.main === c.n;
+    return `
+      <div class="card country ${owned ? 'owned' : ''}">
+        ${isMe ? '<div style="position:absolute;top:10px;left:10px;background:rgba(96,165,250,.18);color:#93c5fd;border:1px solid rgba(96,165,250,.45);padding:3px 8px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:1.2px;z-index:2">🪪 VOCÊ É</div>' : ''}
+        <div class="flag">${flagHTML(c.code, c.f, 160)}</div>
+        <h3>${esc(c.n)}</h3>
+        <div class="price">${money(c.p)}</div>
+        <ul>
+          <li><span>População</span><b>${esc(c.pop)}</b></li>
+          <li><span>Recursos</span><b>${esc(c.res)}</b></li>
+          <li><span>Bônus</span><b>${esc(c.b)}</b></li>
+        </ul>
+        <button class="btn-gold" data-buy="${esc(c.n)}" ${owned || !canAfford ? 'disabled' : ''}>
+          ${owned ? '✔ ADQUIRIDO' : (canAfford ? 'COMPRAR' : 'SALDO INSUFICIENTE')}
+        </button>
+      </div>`;
+  }).join('');
+}
+function renderProfile(){
+  const inpName = document.getElementById('inpName');
+  const inpFlag = document.getElementById('inpFlag');
+  const inpMain = document.getElementById('inpMain');
+  if(document.activeElement !== inpName) inpName.value = S.player.name;
+  if(document.activeElement !== inpFlag && !inpFlag.disabled) inpFlag.value = S.player.flag;
+  const opts = ['<option value="">— Escolha um país —</option>'];
+  COUNTRIES.forEach(c => {
+    const owned = S.player.countries.includes(c.n);
+    opts.push(`<option value="${esc(c.n)}" ${S.player.main === c.n ? 'selected' : ''}>${c.f} ${esc(c.n)}${owned ? ' ✓' : ''}</option>`);
+  });
+  inpMain.innerHTML = opts.join('');
+  renderFlagPreview();
+  updateProfileHints();
+  const txList = document.getElementById('txList');
+  if(!S.transactions.length){
+    txList.innerHTML = '<div class="empty"><span class="big">💳</span>Nenhuma transação registrada ainda.</div>';
+    return;
+  }
+  txList.innerHTML = S.transactions.slice(0, 40).map(t => {
+    const neg = t.value < 0;
+    const valTxt = t.value === 0 ? (t.extra || '—') : (neg ? '- ' : '+ ') + money(Math.abs(t.value));
+    return `
+      <div class="tx">
+        <div class="l">
+          <b>${esc(t.desc)}</b>
+          ${t.extra && t.value !== 0 ? '<small>' + esc(t.extra) + '</small>' : ''}
+          <small>${dt(t.date)} • Saldo: ${money(t.after)}</small>
+        </div>
+        <div class="v ${neg ? 'neg' : 'pos'}">${valTxt}</div>
+      </div>`;
+  }).join('');
+}
+function renderReceipts(){
+  const box = document.getElementById('receiptList');
+  if(!S.receipts.length){
+    box.innerHTML = '<div class="empty"><span class="big">🧾</span>Nenhum comprovante emitido ainda.<br>Realize uma compra para gerar seu primeiro comprovante.</div>';
+    return;
+  }
+  box.innerHTML = S.receipts.map(r => {
+    const {data, hora} = dtParts(r.date);
+    const isTroop = r.type === 'troops';
+    const priv = r.privacy === 'private';
+    const mainObj = r.playerMain ? getCountryObj(r.playerMain) : null;
+    const mainFlagHTML = mainObj ? flagHTML(mainObj.code, mainObj.f, 80) : '';
+    const countryObj = r.country ? getCountryObj(r.country) : null;
+    const countryCode = r.code || (countryObj ? countryObj.code : '');
+    const countryEmoji = r.flag || (countryObj ? countryObj.f : '🏳️');
+    const countryFlagHTML = countryCode ? flagHTML(countryCode, countryEmoji, 80) : countryEmoji;
+    return `
+      <div class="receipt ${priv ? 'private' : 'public'}" data-receipt="${r.id}">
+        <div class="receipt-head">
+          <b>${isTroop ? '🪖 TROPAS' : '🌎 PAÍS'} — ${r.id}</b>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+            <span class="status privacy-badge ${priv ? 'priv' : 'pub'}">${priv ? '🔒 PRIVADO' : '🌐 PÚBLICO'}</span>
+            <span class="status">COMPRA APROVADA</span>
+          </div>
+        </div>
+        <div class="receipt-row"><span>Comprador</span><span>${esc(r.buyer)}</span></div>
+        ${isTroop
+          ? `<div class="receipt-row"><span>País</span><span>${esc(r.playerMain || '—')} ${mainFlagHTML}</span></div>
+             <div class="receipt-row"><span>Quantidade adquirida</span><span>${r.troops} tropas</span></div>`
+          : `<div class="receipt-row"><span>País adquirido</span><span>${esc(r.country)}</span></div>
+             <div class="receipt-row"><span>Bandeira</span><span>${countryFlagHTML}</span></div>`
+        }
+        <div class="receipt-row"><span>Valor pago</span><span style="color:var(--gold-l);font-weight:700">${money(r.value)}</span></div>
+        <div class="receipt-row"><span>Modo</span><span>${priv ? '🔒 PRIVADO' : '🌐 PÚBLICO'}</span></div>
+        <div class="receipt-row"><span>Data</span><span>${data}</span></div>
+        <div class="receipt-row"><span>Horário</span><span>${hora}</span></div>
+        <div class="receipt-row"><span>Status</span><span style="color:var(--green)">COMPRA APROVADA</span></div>
+        <div class="receipt-actions">
+          <button class="btn-ghost" data-copy="${r.id}">📋 Copiar</button>
+          <button class="btn-ghost" data-save="${r.id}">💾 Salvar</button>
+          <button class="btn-wa" data-wa="${r.id}">📱 WhatsApp</button>
+          <button class="btn-dc" data-dc="${r.id}">🎮 Discord</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+function renderMural(){
+  const box = document.getElementById('muralList');
+  const publicOnes = S.receipts.filter(r => r.privacy !== 'private');
+  if(!publicOnes.length){
+    box.innerHTML = '<div class="empty"><span class="big">🌐</span>Nenhuma compra pública registrada ainda.<br>Compras feitas em modo <b style="color:var(--green)">PÚBLICO</b> aparecem aqui.</div>';
+    return;
+  }
+  box.innerHTML = publicOnes.map(r => {
+    const isTroop = r.type === 'troops';
+    return `
+      <div class="tx">
+        <div class="l">
+          <b>🌐 ${esc(r.buyer)}</b>
+          <small>${isTroop ? '🪖 ' + r.troops + ' tropas' : '🌎 ' + esc(r.country) + ' ' + r.flag} • ${dt(r.date)}</small>
+        </div>
+        <div class="v pos">${money(r.value)}</div>
+      </div>`;
+  }).join('');
+}
+function renderRouletteHistory(){
+  const box = document.getElementById('rouletteHistory');
+  const spins = S.transactions.filter(t => t.type === 'giro').slice(0, 15);
+  if(!spins.length){
+    box.innerHTML = '<div class="empty"><span class="big">🎰</span>Nenhum giro realizado ainda.</div>';
+    return;
+  }
+  box.innerHTML = spins.map(t => {
+    const pos = t.value > 0;
+    return `
+      <div class="tx">
+        <div class="l"><b>${esc(t.desc)}</b><small>${dt(t.date)}</small></div>
+        <div class="v ${pos ? 'pos' : ''}">${t.value > 0 ? '+ ' + money(t.value) : esc(t.extra || '—')}</div>
+      </div>`;
+  }).join('');
+}
+function renderAll(){
+  renderAvatar(); renderBalance(); renderCountries();
+  renderProfile(); renderReceipts(); renderMural(); renderRouletteHistory();
+  renderSpins();
+}
+
+function copyReceipt(id){
+  const r = S.receipts.find(x => x.id === id);
+  if(!r) return;
+  const txt = receiptText(r);
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(
+      () => toast('📋 Comprovante copiado!'),
+      () => fallbackCopy(txt)
+    );
+  } else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); return true; }
+  catch(e){ return false; }
+  finally{ document.body.removeChild(ta); }
+}
+function saveReceipt(id){
+  const r = S.receipts.find(x => x.id === id);
+  if(!r) return;
+  const blob = new Blob([receiptText(r)], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'comprovante-' + r.id + '.txt';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  toast('💾 Comprovante salvo!');
+}
+function shareWhatsApp(id){
+  const r = S.receipts.find(x => x.id === id);
+  if(!r) return;
+  const txt = receiptText(r);
+  const openGroup = () => {
+    window.open(WA_GROUP, '_blank');
+    toast('📋 Comprovante copiado! Cole no grupo do WhatsApp.');
+  };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(openGroup, () => { fallbackCopy(txt); openGroup(); });
+  } else { fallbackCopy(txt); openGroup(); }
+}
+function shareDiscord(id){
+  const r = S.receipts.find(x => x.id === id);
+  if(!r) return;
+  const txt = receiptText(r);
+  const openGroup = () => {
+    window.open(DC_GROUP, '_blank');
+    toast('📋 Comprovante copiado! Cole no Discord.');
+  };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(openGroup, () => { fallbackCopy(txt); openGroup(); });
+  } else { fallbackCopy(txt); openGroup(); }
+}
+
+let currentRating = 0;
+function maybeShowRating(){
+  const last = parseInt(localStorage.getItem('worldx6_rating_ts') || '0', 10);
+  const hours = (Date.now() - last) / (1000 * 60 * 60);
+  if(hours < 3) return;
+  if(Math.random() > 0.2) return;
+  setTimeout(() => document.getElementById('ratingModal').classList.add('show'), 3500);
+}
+function maybeShowRatingAfterAction(){
+  const last = parseInt(localStorage.getItem('worldx6_rating_ts') || '0', 10);
+  const hours = (Date.now() - last) / (1000 * 60 * 60);
+  if(hours < 3) return;
+  if(Math.random() > 0.08) return;
+  setTimeout(() => document.getElementById('ratingModal').classList.add('show'), 1500);
+}
+function closeRating(){
+  localStorage.setItem('worldx6_rating_ts', Date.now());
+  document.getElementById('ratingModal').classList.remove('show');
+  currentRating = 0;
+  document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+  document.getElementById('ratingMsg').textContent = '';
+}
+document.querySelectorAll('.star').forEach(s => {
+  s.addEventListener('mouseenter', () => {
+    const v = parseInt(s.dataset.v, 10);
+    document.querySelectorAll('.star').forEach(x => {
+      x.classList.toggle('active', parseInt(x.dataset.v, 10) <= v);
+    });
+  });
+  s.addEventListener('click', () => {
+    currentRating = parseInt(s.dataset.v, 10);
+    const msg = currentRating === 5 ? '⭐⭐⭐⭐⭐ Excelente! Obrigado!' :
+                currentRating === 4 ? '⭐⭐⭐⭐ Muito bom!' :
+                currentRating === 3 ? '⭐⭐⭐ Bom!' :
+                currentRating === 2 ? '⭐⭐ Pode melhorar' :
+                '⭐ Obrigado pelo retorno';
+    document.getElementById('ratingMsg').textContent = msg;
+    localStorage.setItem('worldx6_rating_ts', Date.now());
+    localStorage.setItem('worldx6_rating', String(currentRating));
+    setTimeout(() => {
+      document.getElementById('ratingModal').classList.remove('show');
+      toast('⭐ Obrigado pela avaliação!');
+    }, 1300);
+  });
+});
+document.getElementById('ratingStars').addEventListener('mouseleave', () => {
+  document.querySelectorAll('.star').forEach(x => {
+    x.classList.toggle('active', parseInt(x.dataset.v, 10) <= currentRating);
+  });
+});
+document.getElementById('ratingClose').addEventListener('click', closeRating);
+document.getElementById('ratingModal').addEventListener('click', e => {
+  if(e.target.id === 'ratingModal') closeRating();
+});
+
+document.querySelectorAll('nav button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('section').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById(b.dataset.tab).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+document.getElementById('searchCountry').addEventListener('input', renderCountries);
+document.getElementById('countryGrid').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-buy]');
+  if(btn && !btn.disabled) buyCountry(btn.dataset.buy);
+});
+document.querySelectorAll('button[data-troops]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    buyTroops(parseInt(btn.dataset.troops, 10), parseInt(btn.dataset.price, 10));
+  });
+});
+document.getElementById('spinBtn').addEventListener('click', spin);
+document.getElementById('pickFlag').addEventListener('click', () => document.getElementById('flagFile').click());
+document.getElementById('flagFile').addEventListener('change', e => {
+  handleFlagFile(e.target.files[0]); e.target.value = '';
+});
+document.getElementById('removeFlag').addEventListener('click', removeFlagImage);
+
+document.getElementById('saveProfile').addEventListener('click', () => {
+  const name = document.getElementById('inpName').value.trim() || 'Jogador';
+  const main = document.getElementById('inpMain').value;
+  S.player.name = name;
+  S.player.main = main;
+  if(!S.player.main && !S.player.flagImg){
+    const emoji = document.getElementById('inpFlag').value.trim() || '✡️';
+    S.player.flag = emoji;
+  }
+  saveState(); renderAll();
+  const src = getPlayerFlagSource();
+  toast('💾 Perfil salvo! Bandeira: ' + src.value + (src.kind === 'country' ? ' (do país ' + src.country + ')' : ''));
+});
+
+document.getElementById('inpMain').addEventListener('change', () => {
+  const main = document.getElementById('inpMain').value;
+  const tempObj = main ? getCountryObj(main) : null;
+  if(!S.player.flagImg && tempObj){
+    document.getElementById('flagPreview').innerHTML = flagHTML(tempObj.code, tempObj.f, 160);
+    document.getElementById('mainHint').textContent = '✅ Bandeira selecionada: ' + tempObj.f + ' (' + tempObj.n + ') — clique em Salvar perfil';
+    document.getElementById('mainHint').className = 'field-hint ok';
+  } else if(!S.player.flagImg){
+    updateProfileHints();
+    renderFlagPreview();
+  }
+});
+
+document.getElementById('receiptList').addEventListener('click', e => {
+  const cp = e.target.closest('button[data-copy]');
+  const sv = e.target.closest('button[data-save]');
+  const wa = e.target.closest('button[data-wa]');
+  const dc = e.target.closest('button[data-dc]');
+  if(cp) copyReceipt(cp.dataset.copy);
+  if(sv) saveReceipt(sv.dataset.save);
+  if(wa) shareWhatsApp(wa.dataset.wa);
+  if(dc) shareDiscord(dc.dataset.dc);
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(confirm('Tem certeza que deseja apagar TODOS os seus dados?')){
+    localStorage.removeItem(KEY);
+    S = JSON.parse(JSON.stringify(DEFAULT));
+    saveState(); renderAll();
+    document.getElementById('rouletteResult').textContent = 'Aguardando giro...';
+    toast('🗑️ Dados resetados. Saldo de 1 Trilhão restaurado.');
+  }
+});
+
+buildWheel();
+renderAll();
+
+if(!localStorage.getItem(KEY)){
+  saveState();
+  setTimeout(() => toast('✡ Bem-vindo! Você começou com 1 Trilhão de WX$.'), 600);
+}
+setTimeout(maybeShowRating, 2500);
+
+setInterval(() => {
+  if(spinning) return;
+  const rem = getCooldownRemaining();
+  if(rem > 0){
+    renderSpins();
+  } else if(S.spins && S.spins.cooldownUntil > 0){
+    checkSpinReset();
+    renderSpins();
+  }
+}, 1000);
+
+document.addEventListener('visibilitychange', () => {
+  if(!document.hidden){
+    checkSpinReset();
+    renderSpins();
+  }
+});
+</script>
+</body>
+</html>

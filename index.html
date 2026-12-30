@@ -434,6 +434,7 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
     <button data-tab="perfil">👤 Perfil</button>
     <button data-tab="comprovantes">🧾 Comprovantes</button>
     <button data-tab="mural">🌐 Mural Público</button>
+    <button data-tab="transferir">💱 Transferir</button>
     <button data-tab="creditos">🏷️ Créditos</button>
   </nav>
 </header>
@@ -635,6 +636,45 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
     </div>
   </section>
 
+  <section id="transferir">
+    <h2 class="title">💱 Transferir Dinheiro</h2>
+    <p class="subtitle">Envie WX$ para amigos usando um <b>código único</b>. Mínimo: <b style="color:var(--gold-l)">1 bilhão WX$</b>.</p>
+
+    <div class="card" style="padding:24px;margin-bottom:20px;">
+      <h3 style="color:var(--gold-l);margin-bottom:16px;">📤 Enviar dinheiro</h3>
+      <div class="field">
+        <label>VALOR (mínimo 1 bi WX$)</label>
+        <input id="transferAmount" type="text" placeholder="Ex: 1 bi, 500 mi, 1000000000">
+        <p class="field-hint">Aceita: <b>1000000000</b> · <b>1 bi</b> · <b>500 mi</b> · <b>1 tri</b></p>
+      </div>
+      <button class="btn-gold" id="btnGenerateCode">🎲 GERAR CÓDIGO</button>
+      <div id="generatedCodeBox" style="margin-top:20px;display:none;">
+        <label style="font-size:11px;letter-spacing:1.5px;color:var(--muted);margin-bottom:7px;display:block;">SEU CÓDIGO — MANDE PARA QUEM VAI RECEBER</label>
+        <div id="generatedCode" style="background:#0d0d0d;border:1px solid var(--gold);border-radius:10px;padding:16px;font-family:'Courier New',monospace;font-size:16px;color:var(--gold-l);text-align:center;letter-spacing:2px;user-select:all;word-break:break-all;"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button class="btn-ghost" id="btnCopyCode">📋 Copiar</button>
+          <button class="btn-wa" id="btnShareCodeWA">📱 WhatsApp</button>
+          <button class="btn-dc" id="btnShareCodeDC">🎮 Discord</button>
+        </div>
+      </div>
+      <p class="field-hint warn" style="margin-top:14px">⚠️ Versão local de demonstração: o código não é validado por um servidor e não pode ser considerado seguro para dinheiro real.</p>
+    </div>
+
+    <div class="card" style="padding:24px;">
+      <h3 style="color:var(--gold-l);margin-bottom:16px;">🎁 Resgatar código</h3>
+      <div class="field">
+        <label>COLE O CÓDIGO AQUI</label>
+        <input id="redeemCode" type="text" placeholder="WX6-XFER-XXXXXXXX-XXXX">
+        <p class="field-hint">Cole o código recebido. O valor cai diretamente no saldo deste navegador.</p>
+      </div>
+      <button class="btn-gold" id="btnRedeemCode">💰 RESGATAR</button>
+    </div>
+
+    <div class="divider"></div>
+    <h3 class="title" style="font-size:16px;">📜 Códigos que você já gerou</h3>
+    <div id="sentCodesList"></div>
+  </section>
+
 </main>
 
 <div class="modal-overlay" id="privacyModal">
@@ -742,7 +782,8 @@ const SPIN_COST = 150e9;
 const DEFAULT = {
   player:{ name:'Jogador', main:'', flag:'✡️', flagImg:'', balance:1e12, troops:0, countries:[] },
   receipts:[], transactions:[],
-  seq:0, seqT:0, seqP:0
+  seq:0, seqT:0, seqP:0,
+  sentCodes:[], usedCodes:[]
 };
 
 let S = loadState();
@@ -760,6 +801,8 @@ function loadState(){
     out.seq  = typeof d.seq  === 'number' ? d.seq  : 0;
     out.seqT = typeof d.seqT === 'number' ? d.seqT : 0;
     out.seqP = typeof d.seqP === 'number' ? d.seqP : 0;
+    out.sentCodes = Array.isArray(d.sentCodes) ? d.sentCodes : [];
+    out.usedCodes = Array.isArray(d.usedCodes) ? d.usedCodes : [];
     return out;
   }catch(e){ return JSON.parse(JSON.stringify(DEFAULT)); }
 }
@@ -1337,10 +1380,121 @@ function renderRouletteHistory(){
       </div>`;
   }).join('');
 }
+/* ===== DEMONSTRAÇÃO LOCAL: TRANSFERÊNCIA POR CÓDIGO ===== */
+const MIN_TRANSFER = 1e9;
+
+function generateTransferCode(amount){
+  const amount36 = Math.round(amount).toString(36).toUpperCase().padStart(8,'0');
+  const rand = Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'0');
+  return 'WX6-XFER-' + amount36 + '-' + rand;
+}
+function decodeTransferCode(code){
+  const clean = String(code).trim().toUpperCase().replace(/\s+/g,'');
+  const match = clean.match(/^WX6-XFER-([A-Z0-9]{8})-[A-Z0-9]{4}$/);
+  if(!match) return null;
+  const amount = parseInt(match[1], 36);
+  return isNaN(amount) || amount <= 0 ? null : amount;
+}
+function parseAmount(str){
+  const clean = String(str).toLowerCase().trim().replace(/\s+/g,'').replace(',','.');
+  if(clean.match(/^\d+$/)) return parseInt(clean, 10);
+  const match = clean.match(/^((?:\d+)(?:\.\d)?)(k|mi|bi|tri)$/);
+  if(!match) return null;
+  const num = parseFloat(match[1]);
+  const unit = match[2];
+  if(unit === 'k') return Math.round(num * 1e3);
+  if(unit === 'mi') return Math.round(num * 1e6);
+  if(unit === 'bi') return Math.round(num * 1e9);
+  if(unit === 'tri') return Math.round(num * 1e12);
+  return null;
+}
+function handleGenerateCode(){
+  const input = document.getElementById('transferAmount');
+  const amount = parseAmount(input.value);
+  if(!amount){ toast('Digite um valor válido. Ex: 1 bi', true); return; }
+  if(amount < MIN_TRANSFER){ toast('Valor mínimo: ' + money(MIN_TRANSFER), true); return; }
+  if(amount > S.player.balance){ toast('Saldo insuficiente.', true); return; }
+
+  S.player.balance -= amount;
+  const code = generateTransferCode(amount);
+  S.sentCodes = S.sentCodes || [];
+  S.sentCodes.unshift({code, amount, date:new Date().toISOString()});
+  if(S.sentCodes.length > 50) S.sentCodes.length = 50;
+
+  addTx('transfer', 'Código gerado', -amount, 'Código: ' + code);
+  saveState(); renderAll();
+  document.getElementById('generatedCode').textContent = code;
+  document.getElementById('generatedCodeBox').style.display = 'block';
+  input.value = '';
+  toast('🎲 Código gerado! Envie para quem vai receber.');
+}
+function handleRedeemCode(){
+  const input = document.getElementById('redeemCode');
+  const code = input.value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!code){ toast('Cole um código.', true); return; }
+  const amount = decodeTransferCode(code);
+  if(!amount){ toast('Código inválido. Verifique se copiou certo.', true); return; }
+
+  S.usedCodes = S.usedCodes || [];
+  if(S.usedCodes.includes(code)){ toast('Este código já foi resgatado neste navegador.', true); return; }
+
+  S.player.balance += amount;
+  S.usedCodes.unshift(code);
+  if(S.usedCodes.length > 100) S.usedCodes.length = 100;
+  addTx('transfer', 'Código resgatado', amount);
+  saveState(); renderAll();
+  input.value = '';
+  toast('🎁 Você recebeu ' + money(amount) + '!');
+}
+function copyCodeToClipboard(){
+  const code = document.getElementById('generatedCode').textContent;
+  if(!code) return;
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(code).then(() => toast('📋 Código copiado!'), () => fallbackCopy(code));
+  } else {
+    fallbackCopy(code);
+  }
+}
+function shareCodeWA(){
+  const code = document.getElementById('generatedCode').textContent;
+  if(!code) return;
+  const msg = '🎁 Presente WORLD X 6 STORE!\n\nCódigo: ' + code + '\n\nCole no campo "Resgatar código" da loja para receber o valor.';
+  const go = () => { window.open(WA_GROUP,'_blank'); toast('📋 Código copiado! Cole no grupo do WhatsApp.'); };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(msg).then(go, () => { fallbackCopy(msg); go(); });
+  } else { fallbackCopy(msg); go(); }
+}
+function shareCodeDC(){
+  const code = document.getElementById('generatedCode').textContent;
+  if(!code) return;
+  const msg = '🎁 Presente WORLD X 6 STORE!\n\nCódigo: ' + code + '\n\nCole no campo "Resgatar código" da loja para receber o valor.';
+  const go = () => { window.open(DC_GROUP,'_blank'); toast('📋 Código copiado! Cole no Discord.'); };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(msg).then(go, () => { fallbackCopy(msg); go(); });
+  } else { fallbackCopy(msg); go(); }
+}
+function renderSentCodes(){
+  const box = document.getElementById('sentCodesList');
+  if(!box) return;
+  if(!S.sentCodes || !S.sentCodes.length){
+    box.innerHTML = '<div class="empty"><span class="big">📜</span>Nenhum código gerado neste navegador ainda.</div>';
+    return;
+  }
+  box.innerHTML = S.sentCodes.slice(0,20).map(sc => `
+    <div class="tx">
+      <div class="l">
+        <b style="font-family:'Courier New',monospace;letter-spacing:1px;">${esc(sc.code)}</b>
+        <small>${money(sc.amount)} • ${dt(sc.date)}</small>
+      </div>
+      <div class="v neg">- ${money(sc.amount)}</div>
+    </div>
+  `).join('');
+}
+
 function renderAll(){
   renderAvatar(); renderBalance(); renderCountries();
   renderProfile(); renderReceipts(); renderMural(); renderRouletteHistory();
-  renderSpins();
+  renderSpins(); renderSentCodes();
 }
 
 function copyReceipt(id){
@@ -1515,6 +1669,18 @@ document.getElementById('receiptList').addEventListener('click', e => {
   if(sv) saveReceipt(sv.dataset.save);
   if(wa) shareWhatsApp(wa.dataset.wa);
   if(dc) shareDiscord(dc.dataset.dc);
+});
+
+document.getElementById('btnGenerateCode').addEventListener('click', handleGenerateCode);
+document.getElementById('btnRedeemCode').addEventListener('click', handleRedeemCode);
+document.getElementById('btnCopyCode').addEventListener('click', copyCodeToClipboard);
+document.getElementById('btnShareCodeWA').addEventListener('click', shareCodeWA);
+document.getElementById('btnShareCodeDC').addEventListener('click', shareCodeDC);
+document.getElementById('redeemCode').addEventListener('keydown', e => {
+  if(e.key === 'Enter') handleRedeemCode();
+});
+document.getElementById('transferAmount').addEventListener('keydown', e => {
+  if(e.key === 'Enter') handleGenerateCode();
 });
 
 document.getElementById('resetBtn').addEventListener('click', () => {

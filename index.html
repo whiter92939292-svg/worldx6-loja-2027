@@ -392,6 +392,11 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
 .star:hover,.star.active{color:var(--gold);text-shadow:0 0 18px rgba(212,175,55,.6);transform:scale(1.1)}
 .rating-msg{text-align:center;color:var(--gold-l);font-size:13px;font-weight:600;min-height:20px}
 
+.region-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.region-btn{background:linear-gradient(145deg,#141414,#0a0a0a);border:1px solid var(--border);color:var(--muted);padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit;white-space:nowrap}
+.region-btn:hover{color:var(--gold-l);border-color:var(--gold)}
+.region-btn.active{background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#0a0a0a;border-color:var(--gold);box-shadow:0 4px 14px rgba(212,175,55,.3)}
+
 @media(max-width:640px){
   .hwrap{padding:12px}
   .chips{width:100%;margin-left:0;justify-content:space-between}
@@ -474,6 +479,16 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
     <h2 class="title">🌍 Catálogo de Países</h2>
     <p class="subtitle">Países disponíveis para compra com <b>bandeiras reais</b> em imagem. A bandeira do país que você escolher como seu (no Perfil) será exibida automaticamente.</p>
     <input class="search" id="searchCountry" placeholder="🔍 Buscar país...">
+    <div class="region-filter" id="regionFilter">
+      <button class="region-btn active" data-region="all">🌐 Todos</button>
+      <button class="region-btn" data-region="europa">🇪🇺 Europa</button>
+      <button class="region-btn" data-region="asia">🌏 Ásia</button>
+      <button class="region-btn" data-region="americaSul">🌎 América do Sul</button>
+      <button class="region-btn" data-region="americaNorte">🌎 América do Norte</button>
+      <button class="region-btn" data-region="africa">🌍 África</button>
+      <button class="region-btn" data-region="orienteMedio">🕌 Oriente Médio</button>
+      <button class="region-btn" data-region="oceania">🌏 Oceania</button>
+    </div>
     <div class="grid countries" id="countryGrid"></div>
   </section>
 
@@ -1237,9 +1252,35 @@ function renderBalance(){
   document.getElementById('pReceipts').textContent   = S.receipts.length;
   document.getElementById('troopStock').textContent  = S.player.troops.toLocaleString('pt-BR');
 }
+const COUNTRY_REGIONS = {
+  'África do Sul':'africa','Egito':'africa','Nigéria':'africa','Marrocos':'africa',
+  'Argélia':'africa','Quênia':'africa','Etiópia':'africa','Angola':'africa',
+  'Austrália':'oceania','Nova Zelândia':'oceania',
+  'Arábia Saudita':'orienteMedio','Israel':'orienteMedio','Turquia':'orienteMedio',
+  'Irã':'orienteMedio','Iraque':'orienteMedio','Emirados Árabes':'orienteMedio','Catar':'orienteMedio',
+  'Brasil':'americaSul','Argentina':'americaSul','Colômbia':'americaSul','Chile':'americaSul',
+  'Peru':'americaSul','Venezuela':'americaSul','Bolívia':'americaSul','Equador':'americaSul',
+  'Uruguai':'americaSul','Paraguai':'americaSul',
+  'Estados Unidos':'americaNorte','Canadá':'americaNorte','México':'americaNorte','Cuba':'americaNorte',
+  'Reino Unido':'europa','Alemanha':'europa','França':'europa','Suíça':'europa',
+  'Itália':'europa','Espanha':'europa','Suécia':'europa','Holanda':'europa',
+  'Polônia':'europa','Portugal':'europa','Grécia':'europa','Ucrânia':'europa',
+  'Rússia':'europa','Vaticano':'europa','Mônaco':'europa','Noruega':'europa',
+  'Irlanda':'europa','Áustria':'europa','Bélgica':'europa','Dinamarca':'europa',
+  'Finlândia':'europa','Rep. Tcheca':'europa','Hungria':'europa','Romênia':'europa',
+  'Bulgária':'europa','Sérvia':'europa','Croácia':'europa','Islândia':'europa',
+  'China':'asia','Japão':'asia','Índia':'asia','Coreia do Sul':'asia',
+  'Coreia do Norte':'asia','Indonésia':'asia','Paquistão':'asia','Tailândia':'asia',
+  'Vietnã':'asia','Filipinas':'asia','Malásia':'asia','Singapura':'asia'
+};
+let currentRegion = 'all';
+
 function renderCountries(){
   const q = (document.getElementById('searchCountry').value || '').toLowerCase().trim();
-  const list = COUNTRIES.filter(c => c.n.toLowerCase().includes(q) || c.res.toLowerCase().includes(q));
+  const list = COUNTRIES.filter(c => {
+    if(currentRegion !== 'all' && COUNTRY_REGIONS[c.n] !== currentRegion) return false;
+    return c.n.toLowerCase().includes(q) || c.res.toLowerCase().includes(q);
+  });
   const grid = document.getElementById('countryGrid');
   if(!list.length){
     grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><span class="big">🔍</span>Nenhum país encontrado.</div>';
@@ -1617,6 +1658,14 @@ document.querySelectorAll('nav button').forEach(b => {
   });
 });
 document.getElementById('searchCountry').addEventListener('input', renderCountries);
+document.getElementById('regionFilter').addEventListener('click', e => {
+  const btn = e.target.closest('.region-btn');
+  if(!btn) return;
+  document.querySelectorAll('.region-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentRegion = btn.dataset.region;
+  renderCountries();
+});
 document.getElementById('countryGrid').addEventListener('click', e => {
   const btn = e.target.closest('button[data-buy]');
   if(btn && !btn.disabled) buyCountry(btn.dataset.buy);

@@ -654,14 +654,14 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
 
   <section id="transferir">
     <h2 class="title">💱 Transferir Dinheiro</h2>
-    <p class="subtitle">Envie WX$ para amigos usando um <b>código único</b>. Mínimo: <b style="color:var(--gold-l)">1 bilhão WX$</b>.</p>
+    <p class="subtitle">Envie WX$ para amigos usando um <b>código único</b>. Mínimo: <b style="color:var(--gold-l)">1 mil WX$</b>. Máximo: até 1 trilhão (ou seu saldo).</p>
 
     <div class="card" style="padding:24px;margin-bottom:20px;">
       <h3 style="color:var(--gold-l);margin-bottom:16px;">📤 Enviar dinheiro</h3>
       <div class="field">
-        <label>VALOR (mínimo 1 bi WX$)</label>
-        <input id="transferAmount" type="text" placeholder="Ex: 1 bi, 500 mi, 1000000000">
-        <p class="field-hint">Aceita: <b>1000000000</b> · <b>1 bi</b> · <b>500 mi</b> · <b>1 tri</b></p>
+        <label>VALOR (mínimo 1 mil WX$)</label>
+        <input id="transferAmount" type="text" placeholder="Ex: 1 mil, 1 milhão, 456 milhões, 1 trilhão">
+        <p class="field-hint">Aceita: <b>1 mil</b> · <b>1 milhão</b> · <b>456 milhões</b> · <b>1 trilhão</b> · <b>1000</b> · <b>456000000</b></p>
       </div>
       <button class="btn-gold" id="btnGenerateCode">🎲 GERAR CÓDIGO</button>
       <div id="generatedCodeBox" style="margin-top:20px;display:none;">
@@ -850,6 +850,7 @@ function fmt(n){
   if(a >= 1e12) return (n/1e12).toLocaleString('pt-BR', o) + ' tri';
   if(a >= 1e9)  return (n/1e9 ).toLocaleString('pt-BR', o) + ' bi';
   if(a >= 1e6)  return (n/1e6 ).toLocaleString('pt-BR', o) + ' mi';
+  if(a >= 1e3)  return (n/1e3 ).toLocaleString('pt-BR', o) + ' mil';
   return n.toLocaleString('pt-BR');
 }
 function money(n){ return fmt(n) + ' WX$'; }
@@ -1111,7 +1112,7 @@ function handleFlagFile(file){
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
         S.player.flagImg = dataUrl;
-        saveState(); renderAvatar(); renderFlagPreview(); updateProfileHints();
+        saveState(); renderAll();
         toast('📷 Foto personalizada ativa.');
       }catch(err){ toast('Não foi possível processar a imagem.', true); }
     };
@@ -1124,7 +1125,7 @@ function handleFlagFile(file){
 function removeFlagImage(){
   if(!S.player.flagImg){ toast('Nenhuma foto para remover.', true); return; }
   S.player.flagImg = '';
-  saveState(); renderAvatar(); renderFlagPreview(); updateProfileHints();
+  saveState(); renderAll();
   toast('🗑️ Foto removida. Bandeira do país voltou.');
 }
 
@@ -1295,6 +1296,7 @@ let currentRegion = 'all';
 
 function renderCountries(){
   const q = (document.getElementById('searchCountry').value || '').toLowerCase().trim();
+  const playerSrc = getPlayerFlagSource();
   const list = COUNTRIES.filter(c => {
     if(currentRegion !== 'all' && COUNTRY_REGIONS[c.n] !== currentRegion) return false;
     return c.n.toLowerCase().includes(q) || c.res.toLowerCase().includes(q);
@@ -1308,9 +1310,12 @@ function renderCountries(){
     const owned = S.player.countries.includes(c.n);
     const canAfford = S.player.balance >= c.p;
     const isMe = S.player.main === c.n;
+    const avatarHTML = playerSrc.kind === 'photo'
+      ? '<img src="' + playerSrc.value + '" alt="avatar" style="width:16px;height:16px;border-radius:50%;object-fit:cover;border:1px solid #93c5fd;vertical-align:middle;">'
+      : '';
     return `
       <div class="card country ${owned ? 'owned' : ''}">
-        ${isMe ? '<div style="position:absolute;top:10px;left:10px;background:rgba(96,165,250,.18);color:#93c5fd;border:1px solid rgba(96,165,250,.45);padding:3px 8px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:1.2px;z-index:2">🪪 VOCÊ É</div>' : ''}
+        ${isMe ? '<div style="position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;background:rgba(96,165,250,.18);color:#93c5fd;border:1px solid rgba(96,165,250,.45);padding:3px 8px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:1.2px;z-index:2">'+avatarHTML+' 🪪 VOCÊ É</div>' : ''}
         <div class="flag">${flagHTML(c.code, c.f, 160)}</div>
         <h3>${esc(c.n)}</h3>
         <div class="price">${money(c.p)}</div>
@@ -1440,32 +1445,53 @@ function renderRouletteHistory(){
   }).join('');
 }
 /* ===== DEMONSTRAÇÃO LOCAL: TRANSFERÊNCIA POR CÓDIGO ===== */
-const MIN_TRANSFER = 1e9;
+const MIN_TRANSFER = 1000;
+const MAX_TRANSFER = 1e12;
 
 function generateTransferCode(amount){
-  const amount36 = Math.round(amount).toString(36).toUpperCase().padStart(8,'0');
+  const amount36 = Math.round(amount).toString(36).toUpperCase().padStart(10,'0');
   const rand = Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'0');
   return 'WX6-XFER-' + amount36 + '-' + rand;
 }
 function decodeTransferCode(code){
   const clean = String(code).trim().toUpperCase().replace(/\s+/g,'');
-  const match = clean.match(/^WX6-XFER-([A-Z0-9]{8})-[A-Z0-9]{4}$/);
+  const match = clean.match(/^WX6-XFER-([A-Z0-9]{8,10})-[A-Z0-9]{4}$/);
   if(!match) return null;
   const amount = parseInt(match[1], 36);
   return isNaN(amount) || amount <= 0 ? null : amount;
 }
 function parseAmount(str){
-  const clean = String(str).toLowerCase().trim().replace(/\s+/g,'').replace(',','.');
-  if(clean.match(/^\d+$/)) return parseInt(clean, 10);
-  const match = clean.match(/^((?:\d+)(?:\.\d)?)(k|mi|bi|tri)$/);
+  if(typeof str !== 'string') return null;
+  const clean = str.toLowerCase().trim()
+    .replace(/r\$|\$|wx\$?|reais?|real/g, '')
+    .replace(/\s+/g, '');
+  if(!clean) return null;
+
+  const match = clean.match(/^([0-9.,]+)([a-zçãõéíóúâêô]+)?$/);
   if(!match) return null;
-  const num = parseFloat(match[1]);
-  const unit = match[2];
-  if(unit === 'k') return Math.round(num * 1e3);
-  if(unit === 'mi') return Math.round(num * 1e6);
-  if(unit === 'bi') return Math.round(num * 1e9);
-  if(unit === 'tri') return Math.round(num * 1e12);
-  return null;
+  const numStr = match[1];
+  const suffix = match[2] || '';
+  let num;
+  if(/^\d+$/.test(numStr)) num = parseFloat(numStr);
+  else if(/^\d{1,3}(\.\d{3})+$/.test(numStr)) num = parseFloat(numStr.replace(/\./g, ''));
+  else if(/^\d{1,3}(,\d{3})+$/.test(numStr)) num = parseFloat(numStr.replace(/,/g, ''));
+  else if(/^\d+,\d+$/.test(numStr)) num = parseFloat(numStr.replace(',', '.'));
+  else if(/^\d+\.\d+$/.test(numStr)) num = parseFloat(numStr);
+  else if(/^\d{1,3}(\.\d{3})+,\d+$/.test(numStr)) num = parseFloat(numStr.replace(/\./g, '').replace(',', '.'));
+  else if(/^\d{1,3}(,\d{3})+\.\d+$/.test(numStr)) num = parseFloat(numStr.replace(/,/g, ''));
+  else if(numStr.includes(',')) num = parseFloat(numStr.replace(/\./g, '').replace(',', '.'));
+  else num = parseFloat(numStr);
+  if(!Number.isFinite(num)) return null;
+
+  const suffixMultipliers = {
+    'mil':1e3, 'milhar':1e3, 'milhares':1e3, 'k':1e3,
+    'milhão':1e6, 'milhao':1e6, 'milhões':1e6, 'milhoes':1e6, 'mi':1e6,
+    'bilhão':1e9, 'bilhao':1e9, 'bilhões':1e9, 'bilhoes':1e9, 'bi':1e9,
+    'trilhão':1e12, 'trilhao':1e12, 'trilhões':1e12, 'trilhoes':1e12, 'tri':1e12
+  };
+  if(suffix && !Object.prototype.hasOwnProperty.call(suffixMultipliers, suffix)) return null;
+  const amount = Math.round(num * (suffix ? suffixMultipliers[suffix] : 1));
+  return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
 }
 function handleGenerateCode(){
   const input = document.getElementById('transferAmount');
@@ -1473,6 +1499,7 @@ function handleGenerateCode(){
   if(!amount){ toast('Digite um valor válido. Ex: 1 bi', true); return; }
   if(amount < MIN_TRANSFER){ toast('Valor mínimo: ' + money(MIN_TRANSFER), true); return; }
   if(amount > S.player.balance){ toast('Saldo insuficiente.', true); return; }
+  if(amount > MAX_TRANSFER){ toast('Valor máximo: ' + money(MAX_TRANSFER) + '.', true); return; }
 
   S.player.balance -= amount;
   const code = generateTransferCode(amount);

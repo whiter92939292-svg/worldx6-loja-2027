@@ -760,6 +760,11 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
           <div class="price">1.500,00 WX$</div>
           <button class="btn-gold" data-gov-buy="150" data-gov-price="1500">COMPRAR</button>
         </div>
+        <div class="gov-pack">
+          <div class="icon">👑</div><div class="qty">500 G$</div>
+          <div class="price">1.000.000,00 WX$</div>
+          <button class="btn-gold" data-gov-buy="500" data-gov-price="1000000">COMPRAR</button>
+        </div>
       </div>
       <p class="field-hint">Saldo disponível: <b id="govWxBalance">—</b></p>
     </div>
@@ -785,6 +790,10 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
     <div class="card" style="padding:24px">
       <h3 style="color:var(--gold-l);margin-bottom:14px">📜 Histórico</h3>
       <div id="govHistoryList"></div>
+    </div>
+    <div class="card" style="padding:24px;margin-top:16px">
+      <h3 style="color:var(--gold-l);margin-bottom:14px">🏛️ Comprovantes Governativos</h3>
+      <div id="govReceiptList"></div>
     </div>
   </section>
 
@@ -897,7 +906,7 @@ const DEFAULT = {
   receipts:[], transactions:[],
   seq:0, seqT:0, seqP:0,
   sentCodes:[], usedCodes:[], usedPromoCodes:[],
-  gov:{coins:0,history:[],sentGovCodes:[]}
+  gov:{coins:0,history:[],sentGovCodes:[],receipts:[]}
 };
 
 let S = loadState();
@@ -922,6 +931,7 @@ function loadState(){
     if(!Number.isSafeInteger(out.gov.coins) || out.gov.coins < 0) out.gov.coins = 0;
     if(!Array.isArray(out.gov.history)) out.gov.history = [];
     if(!Array.isArray(out.gov.sentGovCodes)) out.gov.sentGovCodes = [];
+    if(!Array.isArray(out.gov.receipts)) out.gov.receipts = [];
     return out;
   }catch(e){ return JSON.parse(JSON.stringify(DEFAULT)); }
 }
@@ -1741,12 +1751,14 @@ function addGovHistory(type, desc, value, extra){
   if(S.gov.history.length > 200) S.gov.history.length = 200;
 }
 function renderGov(){
-  if(!S.gov) S.gov = {coins:0,history:[],sentGovCodes:[]};
+  if(!S.gov) S.gov = {coins:0,history:[],sentGovCodes:[],receipts:[]};
   if(!Array.isArray(S.gov.history)) S.gov.history = [];
   if(!Array.isArray(S.gov.sentGovCodes)) S.gov.sentGovCodes = [];
+  if(!Array.isArray(S.gov.receipts)) S.gov.receipts = [];
   const coins = document.getElementById('govCoins');
   const wxBalance = document.getElementById('govWxBalance');
   const history = document.getElementById('govHistoryList');
+  const receiptList = document.getElementById('govReceiptList');
   if(coins) coins.textContent = S.gov.coins.toLocaleString('pt-BR') + ' G$';
   if(wxBalance) wxBalance.textContent = money(S.player.balance);
   if(!history) return;
@@ -1762,6 +1774,35 @@ function renderGov(){
     const value = item.value ? (negative ? '- ' : '+ ') + Math.abs(item.value).toLocaleString('pt-BR') + ' G$' : '';
     return `<div class="tx"><div class="l"><b>${esc(item.desc)}</b>${item.extra ? '<small>' + esc(item.extra) + '</small>' : ''}<small>${stamp}</small></div><div class="v ${negative ? 'neg' : 'pos'}">${value}</div></div>`;
   }).join('');
+
+  if(receiptList){
+    if(!S.gov.receipts.length){
+      receiptList.innerHTML = '<div class="empty"><span class="big">🏛️</span>Nenhum comprovante governativo emitido.</div>';
+    } else {
+      receiptList.innerHTML = S.gov.receipts.slice(0,50).map(receipt => {
+        const date = new Date(receipt.date);
+        const stamp = pad2(date.getDate()) + '/' + pad2(date.getMonth()+1) + '/' + date.getFullYear() +
+          ' às ' + pad2(date.getHours()) + ':' + pad2(date.getMinutes());
+        const statusColor = receipt.status === 'Aprovado' ? 'var(--green)' : (receipt.status === 'Recusado' ? 'var(--red)' : 'var(--gold-l)');
+        return `
+          <div class="receipt private" data-gov-receipt="${receipt.id}">
+            <div class="receipt-head">
+              <b>🏛️ WORLD X 6 — COMPROVANTE GOVERNATIVO</b>
+              <span class="status" style="color:${statusColor};border-color:${statusColor}">${esc(receipt.status)}</span>
+            </div>
+            <div class="receipt-row"><span>Produto</span><span>Moedas Governativas (G$)</span></div>
+            <div class="receipt-row"><span>Quantidade adquirida</span><span>${receipt.coins.toLocaleString('pt-BR')} G$</span></div>
+            <div class="receipt-row"><span>Valor pago</span><span>${money(receipt.price)}</span></div>
+            <div class="receipt-row"><span>Comprador</span><span>${esc(receipt.buyer)}</span></div>
+            <div class="receipt-row"><span>ID da transação</span><span>${esc(receipt.id)}</span></div>
+            <div class="receipt-row"><span>Data da compra</span><span>${stamp}</span></div>
+            <div class="receipt-row"><span>Status</span><span style="color:${statusColor}">${esc(receipt.status)}</span></div>
+            <div class="receipt-row"><span>Central</span><span>WORLD X 6 — CENTRAL GOVERNATIVA</span></div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
 }
 function buyGovPack(coins, price){
   if(S.player.balance < price){
@@ -1772,6 +1813,14 @@ function buyGovPack(coins, price){
   S.gov.coins += coins;
   addGovHistory('buy','Compra de G$',coins,'+' + coins + ' G$ por ' + money(price));
   addTx('compra','Compra de G$',-price,'+' + coins + ' G$');
+  S.gov.receipts.unshift({
+    id:'GOV-R-' + Date.now().toString(36).toUpperCase(),
+    coins, price,
+    buyer:S.player.name || 'Jogador',
+    date:new Date().toISOString(),
+    status:'Pendente'
+  });
+  if(S.gov.receipts.length > 100) S.gov.receipts.length = 100;
   saveState();
   renderAll();
   toast('✅ +' + coins.toLocaleString('pt-BR') + ' G$ adicionados!');

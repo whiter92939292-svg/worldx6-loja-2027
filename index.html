@@ -440,6 +440,7 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
     <button data-tab="comprovantes">🧾 Comprovantes</button>
     <button data-tab="mural">🌐 Mural Público</button>
     <button data-tab="transferir">💱 Transferir</button>
+    <button data-tab="codigos">🎁 Códigos</button>
     <button data-tab="creditos">🏷️ Créditos</button>
   </nav>
 </header>
@@ -690,6 +691,22 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
     <div id="sentCodesList"></div>
   </section>
 
+  <section id="codigos">
+    <h2 class="title">🎁 Códigos Promocionais</h2>
+    <p class="subtitle">Resgate códigos promocionais dentro do período indicado. Cada código só pode ser usado uma vez neste navegador.</p>
+    <div class="card" style="padding:24px;margin-bottom:20px;">
+      <div class="field">
+        <label>DIGITE O CÓDIGO</label>
+        <input id="promoCodeInput" type="text" placeholder="WX6-ANO-NOVO-2027" style="text-transform:uppercase;">
+      </div>
+      <button class="btn-gold" id="btnRedeemPromo">🎁 RESGATAR CÓDIGO</button>
+      <p class="field-hint warn" style="margin-top:14px">⚠️ Recompensas de demonstração: os códigos e saldos ficam no navegador e não são validados por um servidor.</p>
+    </div>
+    <div class="divider"></div>
+    <h3 class="title" style="font-size:16px;">📜 Meus códigos resgatados</h3>
+    <div id="promoCodeHistory"></div>
+  </section>
+
 </main>
 
 <div class="modal-overlay" id="privacyModal">
@@ -798,7 +815,7 @@ const DEFAULT = {
   player:{ name:'Jogador', main:'', flag:'✡️', flagImg:'', balance:1e12, troops:0, countries:[] },
   receipts:[], transactions:[],
   seq:0, seqT:0, seqP:0,
-  sentCodes:[], usedCodes:[]
+  sentCodes:[], usedCodes:[], usedPromoCodes:[]
 };
 
 let S = loadState();
@@ -818,6 +835,7 @@ function loadState(){
     out.seqP = typeof d.seqP === 'number' ? d.seqP : 0;
     out.sentCodes = Array.isArray(d.sentCodes) ? d.sentCodes : [];
     out.usedCodes = Array.isArray(d.usedCodes) ? d.usedCodes : [];
+    out.usedPromoCodes = Array.isArray(d.usedPromoCodes) ? d.usedPromoCodes : [];
     return out;
   }catch(e){ return JSON.parse(JSON.stringify(DEFAULT)); }
 }
@@ -1532,10 +1550,73 @@ function renderSentCodes(){
   `).join('');
 }
 
+const PROMO_CODES = [
+  {code:'WX6-ANO-NOVO-2027', category:'comemorativo', type:'cash', amount:1e12, start:'2027-01-01T00:00:00Z', end:'2027-01-15T23:59:59Z', desc:'Feliz 2027! 1 Trilhão'},
+  {code:'WX6-SEJA-FELIZ', category:'comemorativo', type:'cash', amount:250e9, start:'2027-01-01T00:00:00Z', end:'2027-01-31T23:59:59Z', desc:'Um brinde ao novo ano'},
+  {code:'WX6-NATAL-2026', category:'temporada', type:'cash', amount:500e9, start:'2026-12-20T00:00:00Z', end:'2026-12-31T23:59:59Z', desc:'Feliz Natal!'},
+  {code:'WX6-PASCOA-2027', category:'temporada', type:'cash', amount:300e9, start:'2027-04-01T00:00:00Z', end:'2027-04-15T23:59:59Z', desc:'Feliz Páscoa!'},
+  {code:'WX6-BOAS-VINDAS', category:'especial', type:'cash', amount:100e9, start:'2027-01-01T00:00:00Z', end:'2027-12-31T23:59:59Z', desc:'Bônus de boas-vindas'},
+  {code:'WX6-EXERCITO', category:'especial', type:'troops', amount:100, start:'2027-01-01T00:00:00Z', end:'2027-12-31T23:59:59Z', desc:'100 tropas grátis'},
+  {code:'WX6-MEME-MANO', category:'meme', type:'troops', amount:1000, start:'2027-01-01T00:00:00Z', end:'2027-12-31T23:59:59Z', desc:'Meme do ano kkkk'},
+  {code:'WX6-JPZ', category:'meme', type:'cash', amount:50e9, start:'2027-01-01T00:00:00Z', end:'2027-12-31T23:59:59Z', desc:'Valeu JPZ!'}
+];
+const PROMO_CATEGORIES = {
+  comemorativo:{icon:'🎉',label:'Comemorativo'},
+  temporada:{icon:'🎄',label:'Temporada'},
+  especial:{icon:'⭐',label:'Especial'},
+  meme:{icon:'😂',label:'Meme'}
+};
+
+function renderPromoCodes(){
+  const box = document.getElementById('promoCodeHistory');
+  if(!box) return;
+  if(!S.usedPromoCodes.length){
+    box.innerHTML = '<div class="empty"><span class="big">🎁</span>Nenhum código resgatado ainda.</div>';
+    return;
+  }
+  box.innerHTML = S.usedPromoCodes.slice().reverse().map(code => {
+    const promo = PROMO_CODES.find(item => item.code === code);
+    const category = promo ? PROMO_CATEGORIES[promo.category] : null;
+    return `<div class="tx"><div class="l"><b style="font-family:'Courier New',monospace;letter-spacing:1px;">${category ? category.icon : '🎁'} ${esc(code)}</b><small>${category ? category.label : 'Código'}${promo ? ' • ' + esc(promo.desc) : ''}</small></div><div class="v pos">✔</div></div>`;
+  }).join('');
+}
+
+function handleRedeemPromo(){
+  const input = document.getElementById('promoCodeInput');
+  const code = input.value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!code){ toast('Digite um código.', true); return; }
+  const promo = PROMO_CODES.find(item => item.code === code);
+  if(!promo){ toast('❌ Código inválido.', true); return; }
+  if(S.usedPromoCodes.includes(promo.code)){ toast('🚫 Você já resgatou este código neste navegador!', true); return; }
+  const now = Date.now();
+  if(now < Date.parse(promo.start)){ toast('⏳ Este código ainda não está ativo!', true); return; }
+  if(now > Date.parse(promo.end)){ toast('⌛ Este código expirou!', true); return; }
+
+  let reward;
+  if(promo.type === 'cash'){
+    S.player.balance += promo.amount;
+    reward = money(promo.amount);
+  } else if(promo.type === 'troops'){
+    S.player.troops += promo.amount;
+    reward = promo.amount + ' tropas';
+  } else {
+    toast('Tipo de recompensa inválido.', true);
+    return;
+  }
+
+  S.usedPromoCodes.push(promo.code);
+  const category = PROMO_CATEGORIES[promo.category];
+  addTx('promo', 'Código ' + promo.code, promo.type === 'cash' ? promo.amount : 0, reward);
+  saveState();
+  renderAll();
+  input.value = '';
+  toast((category ? category.icon + ' ' : '🎁 ') + 'Código resgatado! ' + reward + ' — ' + promo.desc);
+}
+
 function renderAll(){
   renderAvatar(); renderBalance(); renderCountries();
   renderProfile(); renderReceipts(); renderMural(); renderRouletteHistory();
-  renderSpins(); renderSentCodes();
+  renderSpins(); renderSentCodes(); renderPromoCodes();
 }
 
 function copyReceipt(id){
@@ -1665,6 +1746,10 @@ document.getElementById('regionFilter').addEventListener('click', e => {
   btn.classList.add('active');
   currentRegion = btn.dataset.region;
   renderCountries();
+});
+document.getElementById('btnRedeemPromo').addEventListener('click', handleRedeemPromo);
+document.getElementById('promoCodeInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter') handleRedeemPromo();
 });
 document.getElementById('countryGrid').addEventListener('click', e => {
   const btn = e.target.closest('button[data-buy]');

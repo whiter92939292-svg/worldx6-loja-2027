@@ -396,17 +396,6 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
 .region-btn{background:linear-gradient(145deg,#141414,#0a0a0a);border:1px solid var(--border);color:var(--muted);padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit;white-space:nowrap}
 .region-btn:hover{color:var(--gold-l);border-color:var(--gold)}
 .region-btn.active{background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#0a0a0a;border-color:var(--gold);box-shadow:0 4px 14px rgba(212,175,55,.3)}
-.gov-balance-box{background:linear-gradient(135deg,rgba(212,175,55,.12),rgba(0,0,0,.4));border:1px solid var(--gold);border-radius:16px;padding:20px;text-align:center;margin-bottom:20px}
-.gov-balance-box small{display:block;font-size:11px;letter-spacing:2px;color:var(--muted);margin-bottom:6px;font-weight:600}
-.gov-balance-box b{font-size:28px;color:var(--gold);font-family:Georgia,serif;text-shadow:0 0 20px rgba(212,175,55,.4)}
-.gov-pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:14px}
-.gov-pack{background:linear-gradient(150deg,#151515,#0a0a0a);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;transition:.2s}
-.gov-pack:hover{border-color:var(--gold);transform:translateY(-2px)}
-.gov-pack .icon{font-size:34px;margin-bottom:8px}
-.gov-pack .qty{font-size:20px;color:var(--gold-l);font-family:Georgia,serif;font-weight:700;margin-bottom:4px}
-.gov-pack .price{font-size:13px;color:var(--muted);margin-bottom:14px}
-.gov-pack .btn-gold{padding:9px;font-size:12px}
-.gov-code-box{background:#0d0d0d;border:1px solid var(--gold);border-radius:10px;padding:14px;font-family:'Courier New',monospace;font-size:15px;color:var(--gold-l);text-align:center;letter-spacing:2px;user-select:all;word-break:break-all;margin-top:12px}
 
 @media(max-width:640px){
   .hwrap{padding:12px}
@@ -445,7 +434,6 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
   </div>
   <nav>
     <button data-tab="loja" class="active">🌍 Países</button>
-    <button data-tab="governo">🏛️ Governo</button>
     <button data-tab="tropas">🪖 Tropas</button>
     <button data-tab="roleta">🎰 Roleta</button>
     <button data-tab="perfil">👤 Perfil</button>
@@ -740,63 +728,6 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
     <div id="promoCodeHistory"></div>
   </section>
 
-  <section id="governo">
-    <h2 class="title">🏛️ Moedas Governativas</h2>
-    <p class="subtitle">Adquira G$ ou gere um código para levar à Central Governativa. <b>Os códigos são uma demonstração local e não são validados por um servidor.</b></p>
-    <div class="gov-balance-box">
-      <small>SUA CARTEIRA G$</small>
-      <b id="govCoins">0 G$</b>
-    </div>
-    <div class="card" style="padding:24px;margin-bottom:16px">
-      <h3 style="color:var(--gold-l);margin-bottom:16px">🛒 Comprar G$</h3>
-      <div class="gov-pack-grid" id="govPackGrid">
-        <div class="gov-pack">
-          <div class="icon">🪙</div><div class="qty">20 G$</div>
-          <div class="price">100,00 WX$</div>
-          <button class="btn-gold" data-gov-buy="20" data-gov-price="100">COMPRAR</button>
-        </div>
-        <div class="gov-pack">
-          <div class="icon">💰</div><div class="qty">150 G$</div>
-          <div class="price">1.500,00 WX$</div>
-          <button class="btn-gold" data-gov-buy="150" data-gov-price="1500">COMPRAR</button>
-        </div>
-        <div class="gov-pack">
-          <div class="icon">👑</div><div class="qty">500 G$</div>
-          <div class="price">1.000.000,00 WX$</div>
-          <button class="btn-gold" data-gov-buy="500" data-gov-price="1000000">COMPRAR</button>
-        </div>
-      </div>
-      <p class="field-hint">Saldo disponível: <b id="govWxBalance">—</b></p>
-    </div>
-    <div class="card" style="padding:24px;margin-bottom:16px">
-      <h3 style="color:var(--gold-l);margin-bottom:16px">📤 Gerar código para a Central Governativa</h3>
-      <p class="field-hint" style="margin-bottom:12px">O valor sai da sua carteira G$ e é codificado para resgate na Central Governativa. Sem backend, códigos podem ser falsificados ou reutilizados em outro site.</p>
-      <div class="field">
-        <label>QUANTIDADE DE G$</label>
-        <input id="govGenInput" type="text" inputmode="numeric" placeholder="Ex: 20, 150, 500">
-        <p class="field-hint">Mínimo: 1 G$</p>
-      </div>
-      <button class="btn-gold" id="btnGovGenCode" style="margin-bottom:14px">🎲 GERAR CÓDIGO</button>
-      <div id="govGenCodeBox" style="display:none">
-        <label style="font-size:11px;letter-spacing:1.5px;color:var(--muted);margin-bottom:7px;display:block">SEU CÓDIGO — LEVE PARA A CENTRAL GOVERNATIVA</label>
-        <div class="gov-code-box" id="govGenCode"></div>
-        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-          <button class="btn-ghost" id="btnGovCopyCode">📋 Copiar</button>
-          <button class="btn-wa" id="btnGovShareWA">📱 WhatsApp</button>
-          <button class="btn-dc" id="btnGovShareDC">🎮 Discord</button>
-        </div>
-      </div>
-    </div>
-    <div class="card" style="padding:24px">
-      <h3 style="color:var(--gold-l);margin-bottom:14px">📜 Histórico</h3>
-      <div id="govHistoryList"></div>
-    </div>
-    <div class="card" style="padding:24px;margin-top:16px">
-      <h3 style="color:var(--gold-l);margin-bottom:14px">🏛️ Comprovantes Governativos</h3>
-      <div id="govReceiptList"></div>
-    </div>
-  </section>
-
 </main>
 
 <div class="modal-overlay" id="privacyModal">
@@ -923,8 +854,7 @@ const DEFAULT = {
   player:{ name:'Jogador', main:'', flag:'✡️', flagImg:'', balance:1e12, troops:0, countries:[] },
   receipts:[], transactions:[],
   seq:0, seqT:0, seqP:0,
-  sentCodes:[], usedCodes:[], usedPromoCodes:[],
-  gov:{coins:0,history:[],sentGovCodes:[],receipts:[]}
+  sentCodes:[], usedCodes:[], usedPromoCodes:[]
 };
 
 let S = loadState();
@@ -945,11 +875,6 @@ function loadState(){
     out.sentCodes = Array.isArray(d.sentCodes) ? d.sentCodes : [];
     out.usedCodes = Array.isArray(d.usedCodes) ? d.usedCodes : [];
     out.usedPromoCodes = Array.isArray(d.usedPromoCodes) ? d.usedPromoCodes : [];
-    out.gov = d.gov && typeof d.gov === 'object' ? d.gov : {};
-    if(!Number.isSafeInteger(out.gov.coins) || out.gov.coins < 0) out.gov.coins = 0;
-    if(!Array.isArray(out.gov.history)) out.gov.history = [];
-    if(!Array.isArray(out.gov.sentGovCodes)) out.gov.sentGovCodes = [];
-    if(!Array.isArray(out.gov.receipts)) out.gov.receipts = [];
     return out;
   }catch(e){ return JSON.parse(JSON.stringify(DEFAULT)); }
 }
@@ -1757,151 +1682,7 @@ function handleRedeemPromo(){
 function renderAll(){
   renderAvatar(); renderBalance(); renderCountries();
   renderProfile(); renderReceipts(); renderMural(); renderRouletteHistory();
-  renderSpins(); renderSentCodes(); renderPromoCodes(); renderGov();
-}
-
-function addGovHistory(type, desc, value, extra){
-  S.gov.history.unshift({
-    id:'GOV' + Date.now().toString(36).toUpperCase(),
-    type, desc, value, extra:extra || '',
-    date:new Date().toISOString()
-  });
-  if(S.gov.history.length > 200) S.gov.history.length = 200;
-}
-function renderGov(){
-  if(!S.gov) S.gov = {coins:0,history:[],sentGovCodes:[],receipts:[]};
-  if(!Array.isArray(S.gov.history)) S.gov.history = [];
-  if(!Array.isArray(S.gov.sentGovCodes)) S.gov.sentGovCodes = [];
-  if(!Array.isArray(S.gov.receipts)) S.gov.receipts = [];
-  const coins = document.getElementById('govCoins');
-  const wxBalance = document.getElementById('govWxBalance');
-  const history = document.getElementById('govHistoryList');
-  const receiptList = document.getElementById('govReceiptList');
-  if(coins) coins.textContent = S.gov.coins.toLocaleString('pt-BR') + ' G$';
-  if(wxBalance) wxBalance.textContent = money(S.player.balance);
-  if(!history) return;
-  if(!S.gov.history.length){
-    history.innerHTML = '<div class="empty"><span class="big">📜</span>Nenhuma movimentação registrada ainda.</div>';
-    return;
-  }
-  history.innerHTML = S.gov.history.slice(0,60).map(item => {
-    const date = new Date(item.date);
-    const stamp = pad2(date.getDate()) + '/' + pad2(date.getMonth()+1) + '/' + date.getFullYear() +
-      ' ' + pad2(date.getHours()) + ':' + pad2(date.getMinutes());
-    const negative = item.value < 0;
-    const value = item.value ? (negative ? '- ' : '+ ') + Math.abs(item.value).toLocaleString('pt-BR') + ' G$' : '';
-    return `<div class="tx"><div class="l"><b>${esc(item.desc)}</b>${item.extra ? '<small>' + esc(item.extra) + '</small>' : ''}<small>${stamp}</small></div><div class="v ${negative ? 'neg' : 'pos'}">${value}</div></div>`;
-  }).join('');
-
-  if(receiptList){
-    if(!S.gov.receipts.length){
-      receiptList.innerHTML = '<div class="empty"><span class="big">🏛️</span>Nenhum comprovante governativo emitido.</div>';
-    } else {
-      receiptList.innerHTML = S.gov.receipts.slice(0,50).map(receipt => {
-        const date = new Date(receipt.date);
-        const stamp = pad2(date.getDate()) + '/' + pad2(date.getMonth()+1) + '/' + date.getFullYear() +
-          ' às ' + pad2(date.getHours()) + ':' + pad2(date.getMinutes());
-        const statusColor = receipt.status === 'Aprovado' ? 'var(--green)' : (receipt.status === 'Recusado' ? 'var(--red)' : 'var(--gold-l)');
-        return `
-          <div class="receipt private" data-gov-receipt="${receipt.id}">
-            <div class="receipt-head">
-              <b>🏛️ WORLD X 6 — COMPROVANTE GOVERNATIVO</b>
-              <span class="status" style="color:${statusColor};border-color:${statusColor}">${esc(receipt.status)}</span>
-            </div>
-            <div class="receipt-row"><span>Produto</span><span>Moedas Governativas (G$)</span></div>
-            <div class="receipt-row"><span>Quantidade adquirida</span><span>${receipt.coins.toLocaleString('pt-BR')} G$</span></div>
-            <div class="receipt-row"><span>Valor pago</span><span>${money(receipt.price)}</span></div>
-            <div class="receipt-row"><span>Comprador</span><span>${esc(receipt.buyer)}</span></div>
-            <div class="receipt-row"><span>ID da transação</span><span>${esc(receipt.id)}</span></div>
-            <div class="receipt-row"><span>Data da compra</span><span>${stamp}</span></div>
-            <div class="receipt-row"><span>Status</span><span style="color:${statusColor}">${esc(receipt.status)}</span></div>
-            <div class="receipt-row"><span>Central</span><span>WORLD X 6 — CENTRAL GOVERNATIVA</span></div>
-          </div>
-        `;
-      }).join('');
-    }
-  }
-}
-function buyGovPack(coins, price){
-  if(S.player.balance < price){
-    toast('Saldo insuficiente para comprar ' + coins.toLocaleString('pt-BR') + ' G$.', true);
-    return;
-  }
-  S.player.balance -= price;
-  S.gov.coins += coins;
-  addGovHistory('buy','Compra de G$',coins,'+' + coins + ' G$ por ' + money(price));
-  addTx('compra','Compra de G$',-price,'+' + coins + ' G$');
-  S.gov.receipts.unshift({
-    id:'GOV-R-' + Date.now().toString(36).toUpperCase(),
-    coins, price,
-    buyer:S.player.name || 'Jogador',
-    date:new Date().toISOString(),
-    status:'Pendente'
-  });
-  if(S.gov.receipts.length > 100) S.gov.receipts.length = 100;
-  saveState();
-  renderAll();
-  toast('✅ +' + coins.toLocaleString('pt-BR') + ' G$ adicionados!');
-}
-function generateGovCode(coins){
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  const bytes = new Uint8Array(4);
-  crypto.getRandomValues(bytes);
-  const random = Array.from(bytes, byte => alphabet[byte % alphabet.length]).join('');
-  return 'WX6-GOV-' + coins.toString(36).toUpperCase().padStart(10,'0') + '-' + random;
-}
-function generateGovCodeFromBalance(){
-  const input = document.getElementById('govGenInput');
-  const coins = Number(input.value.trim());
-  if(!Number.isSafeInteger(coins) || coins < 1){
-    toast('Digite uma quantidade inteira válida de G$.', true);
-    return;
-  }
-  if(coins > S.gov.coins){
-    toast('Você não tem G$ suficiente.', true);
-    return;
-  }
-  if(coins > 36 ** 10 - 1){
-    toast('Quantidade muito alta para um código.', true);
-    return;
-  }
-  S.gov.coins -= coins;
-  const code = generateGovCode(coins);
-  S.gov.sentGovCodes.unshift({code,coins,date:new Date().toISOString()});
-  if(S.gov.sentGovCodes.length > 50) S.gov.sentGovCodes.length = 50;
-  addGovHistory('generate','Código G$ gerado',-coins,code);
-  saveState();
-  renderAll();
-  document.getElementById('govGenCode').textContent = code;
-  document.getElementById('govGenCodeBox').style.display = 'block';
-  input.value = '';
-  toast('🎲 Código gerado para levar à Central Governativa.');
-}
-function copyGovCode(){
-  const code = document.getElementById('govGenCode').textContent;
-  if(!code) return;
-  if(navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(code).then(
-      () => toast('📋 Código copiado!'),
-      () => { if(fallbackCopy(code)) toast('📋 Código copiado!'); }
-    );
-  } else if(fallbackCopy(code)) toast('📋 Código copiado!');
-}
-function shareGovCode(url, platform){
-  const code = document.getElementById('govGenCode').textContent;
-  if(!code) return;
-  const message = '🏛️ Moedas Governativas — WORLD X 6\n\nCódigo: ' + code +
-    '\n\nLeve à Central Governativa para resgatar!';
-  const open = () => {
-    window.open(url,'_blank','noopener');
-    toast('📋 Código copiado! Cole no ' + platform + '.');
-  };
-  if(navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(message).then(open,() => { fallbackCopy(message); open(); });
-  } else {
-    fallbackCopy(message);
-    open();
-  }
+  renderSpins(); renderSentCodes(); renderPromoCodes();
 }
 
 function copyReceipt(id){
@@ -2101,18 +1882,6 @@ document.getElementById('redeemCode').addEventListener('keydown', e => {
 document.getElementById('transferAmount').addEventListener('keydown', e => {
   if(e.key === 'Enter') handleGenerateCode();
 });
-document.getElementById('govPackGrid').addEventListener('click', e => {
-  const button = e.target.closest('button[data-gov-buy]');
-  if(button) buyGovPack(Number(button.dataset.govBuy), Number(button.dataset.govPrice));
-});
-document.getElementById('btnGovGenCode').addEventListener('click', generateGovCodeFromBalance);
-document.getElementById('govGenInput').addEventListener('keydown', e => {
-  if(e.key === 'Enter') generateGovCodeFromBalance();
-});
-document.getElementById('btnGovCopyCode').addEventListener('click', copyGovCode);
-document.getElementById('btnGovShareWA').addEventListener('click', () => shareGovCode(WA_GROUP,'WhatsApp'));
-document.getElementById('btnGovShareDC').addEventListener('click', () => shareGovCode(DC_GROUP,'Discord'));
-
 document.getElementById('resetBtn').addEventListener('click', () => {
   if(confirm('Tem certeza que deseja apagar TODOS os seus dados?')){
     localStorage.removeItem(KEY);

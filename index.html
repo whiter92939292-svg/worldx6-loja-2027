@@ -100,6 +100,36 @@ section.active{display:block}
   color:var(--gold);border:1px solid var(--border);border-radius:999px;
   padding:5px 14px;background:rgba(212,175,55,.07);
 }
+.ny-banner{
+  background:linear-gradient(135deg,#1a1500,#2a2000,#1a1500);
+  border:1px solid var(--gold);border-radius:16px;
+  padding:22px 20px;margin-bottom:20px;text-align:center;
+  position:relative;overflow:hidden;
+  box-shadow:0 0 30px rgba(212,175,55,.25);
+}
+.ny-banner::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(300px 150px at 50% 0%,rgba(212,175,55,.3),transparent 70%);
+  pointer-events:none;
+}
+.ny-banner .confetti{
+  font-size:14px;color:var(--gold);letter-spacing:8px;
+  opacity:.8;margin-bottom:8px;position:relative;z-index:1;
+  animation:nyPulse 2.4s ease-in-out infinite;
+}
+@keyframes nyPulse{0%,100%{opacity:.6}50%{opacity:1}}
+.ny-banner h3{
+  font-size:22px;color:var(--gold-l);font-family:Georgia,serif;
+  margin-bottom:8px;position:relative;z-index:1;
+  letter-spacing:1px;text-shadow:0 0 20px rgba(212,175,55,.5);
+}
+.ny-banner p{font-size:13px;color:#e0d5a0;position:relative;z-index:1;line-height:1.6}
+.ny-banner .tag-2027{
+  display:inline-block;margin-top:10px;
+  background:rgba(212,175,55,.18);border:1px solid var(--gold);
+  color:var(--gold-l);padding:4px 12px;border-radius:999px;
+  font-size:11px;font-weight:700;letter-spacing:1.5px;
+}
 .guardian{width:150px;flex:0 0 auto;display:grid;place-items:center;
   filter:drop-shadow(0 0 22px rgba(212,175,55,.35));animation:float 5s ease-in-out infinite;}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
@@ -448,6 +478,13 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
 <main>
 
   <section id="loja" class="active">
+    <div class="ny-banner" id="nyBanner">
+      <div class="confetti">✦ ✧ ✦ ✧ ✦ ✧ ✦</div>
+      <h3 id="nyGreeting">🎊 Feliz 2027! 🎊</h3>
+      <p>O evento de Ano Novo chegou com códigos especiais.<br>
+      Vá em <b style="color:var(--gold-l)">🎁 Códigos</b> para resgatar recompensas por tempo limitado!</p>
+      <div class="tag-2027">EVENTO ATIVO · 2027</div>
+    </div>
     <div class="hero">
       <div class="hero-txt">
         <h2>Bem-vindo à WORLD X 6 STORE</h2>
@@ -718,7 +755,8 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
     <div class="card" style="padding:24px;margin-bottom:20px;">
       <div class="field">
         <label>DIGITE O CÓDIGO</label>
-        <input id="promoCodeInput" type="text" placeholder="WX6-ANO-NOVO-2027" style="text-transform:uppercase;">
+        <input id="promoCodeInput" type="text" placeholder="Ex: 2027, FELIZNATAL, WORLD2027" style="text-transform:uppercase;">
+        <p class="field-hint">Maiúsculas/minúsculas e acentos são ignorados.</p>
       </div>
       <button class="btn-gold" id="btnRedeemPromo">🎁 RESGATAR CÓDIGO</button>
       <p class="field-hint warn" style="margin-top:14px">⚠️ Recompensas de demonstração: os códigos e saldos ficam no navegador e não são validados por um servidor.</p>
@@ -1618,7 +1656,18 @@ const PROMO_CODES = [
   {code:'WX6-BOAS-VINDAS', category:'especial', type:'cash', amount:100e9, start:'2027-01-01T00:00:00Z', end:'2027-12-31T23:59:59Z', desc:'Bônus de boas-vindas'},
   {code:'WX6-EXERCITO', category:'especial', type:'troops', amount:100, start:'2027-01-01T00:00:00Z', end:'2027-12-31T23:59:59Z', desc:'100 tropas grátis'},
   {code:'WX6-MEME-MANO', category:'meme', type:'troops', amount:1000, start:'2027-01-01T00:00:00Z', end:'2027-12-31T23:59:59Z', desc:'Meme do ano kkkk'},
-  {code:'WX6-JPZ', category:'meme', type:'cash', amount:50e9, start:'2027-01-01T00:00:00Z', end:'2027-12-31T23:59:59Z', desc:'Valeu JPZ!'}
+  {code:'WX6-JPZ', category:'meme', type:'cash', amount:50e9, start:'2027-01-01T00:00:00Z', end:'2027-12-31T23:59:59Z', desc:'Valeu JPZ!'},
+  {code:'4ANOS', category:'comemorativo', type:'cash', amount:4e6, start:'2027-01-01T00:00:00Z', end:'2027-12-31T23:59:59Z', desc:'Comemoração de 4 anos!'},
+  {code:'FELIZNATAL', category:'comemorativo', type:'cash', amount:5e6, start:'2026-12-20T00:00:00Z', end:'2027-01-06T23:59:59Z', desc:'Feliz Natal!'},
+  {code:'HANUKKAH', category:'comemorativo', type:'cash', amount:6e6, start:'2026-12-10T00:00:00Z', end:'2027-01-06T23:59:59Z', desc:'Feliz Hanukkah!'},
+  {code:'2027', category:'comemorativo', type:'cash', amount:45e6, start:'2027-01-01T00:00:00Z', end:'2027-01-31T23:59:59Z', desc:'Feliz 2027!'},
+  {code:'WORLD2027', category:'comemorativo', type:'cash', amount:12e6, start:'2027-01-01T00:00:00Z', end:'2027-01-31T23:59:59Z', desc:'12 milhões para celebrar 2027!'},
+  {code:'TOPMANJI', category:'temporada', type:'cash', amount:5e6, start:'2027-01-01T00:00:00Z', end:'2027-03-31T23:59:59Z', desc:'Top Manji!'},
+  {code:'TOPJUDAICO', category:'temporada', type:'cash', amount:4e6, start:'2027-01-01T00:00:00Z', end:'2027-03-31T23:59:59Z', desc:'Top Judaico!'},
+  {code:'TOPUSA', category:'temporada', type:'cash', amount:3e6, start:'2027-01-01T00:00:00Z', end:'2027-03-31T23:59:59Z', desc:'Top USA!'},
+  {code:'TOPINDONESIA', category:'temporada', type:'cash', amount:2e6, start:'2027-01-01T00:00:00Z', end:'2027-03-31T23:59:59Z', desc:'Top Indonésia!'},
+  {code:'TOPBRITANICO', category:'temporada', type:'cash', amount:1e6, start:'2027-01-01T00:00:00Z', end:'2027-03-31T23:59:59Z', desc:'Top Britânico!'},
+  {code:'CADEOMEUDINHEIRO', category:'meme', type:'cash', amount:1e6, start:'2027-01-01T00:00:00Z', end:'2027-12-31T23:59:59Z', desc:'Meme do ano!'}
 ];
 const PROMO_CATEGORIES = {
   comemorativo:{icon:'🎉',label:'Comemorativo'},
@@ -1635,19 +1684,29 @@ function renderPromoCodes(){
     return;
   }
   box.innerHTML = S.usedPromoCodes.slice().reverse().map(code => {
-    const promo = PROMO_CODES.find(item => item.code === code);
+    const promo = PROMO_CODES.find(item => normalizePromoCode(item.code) === normalizePromoCode(code));
     const category = promo ? PROMO_CATEGORIES[promo.category] : null;
     return `<div class="tx"><div class="l"><b style="font-family:'Courier New',monospace;letter-spacing:1px;">${category ? category.icon : '🎁'} ${esc(code)}</b><small>${category ? category.label : 'Código'}${promo ? ' • ' + esc(promo.desc) : ''}</small></div><div class="v pos">✔</div></div>`;
   }).join('');
 }
 
+function normalizePromoCode(value){
+  return String(value || '').toUpperCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/\s+/g,'');
+}
+function renderNewYearGreeting(){
+  const greeting = document.getElementById('nyGreeting');
+  if(greeting) greeting.textContent = '🎊 Feliz 2027, ' + (S.player.name || 'Jogador') + '! 🎊';
+}
+
 function handleRedeemPromo(){
   const input = document.getElementById('promoCodeInput');
-  const code = input.value.trim().toUpperCase().replace(/\s+/g,'');
+  const code = normalizePromoCode(input.value);
   if(!code){ toast('Digite um código.', true); return; }
-  const promo = PROMO_CODES.find(item => item.code === code);
+  const promo = PROMO_CODES.find(item => normalizePromoCode(item.code) === code);
   if(!promo){ toast('❌ Código inválido.', true); return; }
-  if(S.usedPromoCodes.includes(promo.code)){ toast('🚫 Você já resgatou este código neste navegador!', true); return; }
+  if(S.usedPromoCodes.some(used => normalizePromoCode(used) === code)){ toast('🚫 Você já resgatou este código neste navegador!', true); return; }
   const now = Date.now();
   if(now < Date.parse(promo.start)){ toast('⏳ Este código ainda não está ativo!', true); return; }
   if(now > Date.parse(promo.end)){ toast('⌛ Este código expirou!', true); return; }
@@ -1676,7 +1735,7 @@ function handleRedeemPromo(){
 function renderAll(){
   renderAvatar(); renderBalance(); renderCountries();
   renderProfile(); renderReceipts(); renderMural(); renderRouletteHistory();
-  renderSpins(); renderSentCodes(); renderPromoCodes();
+  renderSpins(); renderSentCodes(); renderPromoCodes(); renderNewYearGreeting();
 }
 
 function copyReceipt(id){

@@ -542,7 +542,7 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
 
   <section id="roleta">
     <h2 class="title">🎰 Roleta WORLD X</h2>
-    <p class="subtitle">Gire a roleta e conquiste recompensas em dinheiro e tropas. Custo do giro: <b style="color:var(--gold-l)">150 bi WX$</b></p>
+    <p class="subtitle">Gire a roleta gratuitamente e conquiste recompensas em dinheiro e tropas.</p>
     <div class="roulette-wrap">
       <div class="wheel-box">
         <div class="pointer"></div>
@@ -848,8 +848,6 @@ const PRIZES = [
   {label:'+250 bi',      type:'cash',   v:250e9},
   {label:'+5 tropas',    type:'troops', v:5}
 ];
-const SPIN_COST = 150e9;
-
 const DEFAULT = {
   player:{ name:'Jogador', main:'', flag:'✡️', flagImg:'', balance:1e12, troops:0, countries:[] },
   receipts:[], transactions:[],
@@ -1186,15 +1184,11 @@ function buildWheel(){
 }
 function spin(){
   if(spinning) return;
-  if(S.player.balance < SPIN_COST){
-    toast('Saldo insuficiente! O giro custa ' + money(SPIN_COST) + '.', true); return;
-  }
   spinning = true;
   const btn = document.getElementById('spinBtn');
   btn.disabled = true; btn.textContent = '🎲 GIRANDO...';
 
-  S.player.balance -= SPIN_COST;
-  addTx('roleta', 'Giro da roleta', -SPIN_COST);
+  addTx('roleta', 'Giro gratuito da roleta', 0);
   saveState(); renderBalance();
 
   const idx = Math.floor(Math.random() * 8);

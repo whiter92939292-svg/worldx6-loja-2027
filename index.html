@@ -446,6 +446,43 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
 </style>
 </head>
 <body>
+<style id="ny-theme-css">
+  #nySnow{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
+  #nySnow span{position:absolute;top:-40px;color:#f7e08a;font-size:16px;opacity:.9;user-select:none;animation:nyFall linear infinite;filter:drop-shadow(0 0 8px rgba(212,175,55,.8))}
+  @keyframes nyFall{0%{transform:translateY(-40px) rotate(0deg);opacity:0}8%{opacity:.9}92%{opacity:.9}100%{transform:translateY(105vh) rotate(360deg);opacity:0}}
+  #nyConfetti{position:fixed;inset:0;pointer-events:none;z-index:9997;overflow:hidden}
+  .ny-confetti-color{position:absolute;top:-30px;width:8px;height:12px;opacity:.95;animation:nyConfettiFall linear infinite}
+  @keyframes nyConfettiFall{0%{transform:translateY(-30px) rotate(0deg);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:0}}
+  #nyFooterBadge{position:fixed;right:12px;bottom:12px;z-index:10000;background:linear-gradient(135deg,#1a1500,#2a2000);border:2px solid #d4af37;border-radius:999px;padding:10px 14px;font-size:12px;font-weight:800;letter-spacing:1.2px;color:#f7e08a;box-shadow:0 4px 20px rgba(212,175,55,.5),0 0 30px rgba(212,175,55,.3);animation:nyFooterFloat 3s ease-in-out infinite;user-select:none}
+  @keyframes nyFooterFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  #nyMascot{position:fixed;right:16px;bottom:68px;z-index:9999;font-size:42px;animation:nyMascotBob 3s ease-in-out infinite;filter:drop-shadow(0 4px 12px rgba(212,175,55,.5));user-select:none}
+  @keyframes nyMascotBob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-9px) rotate(5deg)}}
+</style>
+<div id="nyConfetti" aria-hidden="true">
+  <div class="ny-confetti-color" style="left:5%;background:#d4af37;animation-duration:7s;animation-delay:-2s"></div>
+  <div class="ny-confetti-color" style="left:11%;background:#60a5fa;animation-duration:9s;animation-delay:-5s"></div>
+  <div class="ny-confetti-color" style="left:18%;background:#ff8a8a;animation-duration:8s;animation-delay:-1s"></div>
+  <div class="ny-confetti-color" style="left:27%;background:#f7e08a;animation-duration:11s;animation-delay:-7s"></div>
+  <div class="ny-confetti-color" style="left:36%;background:#4ade80;animation-duration:7.5s;animation-delay:-4s"></div>
+  <div class="ny-confetti-color" style="left:45%;background:#a78bfa;animation-duration:10s;animation-delay:-6s"></div>
+  <div class="ny-confetti-color" style="left:54%;background:#d4af37;animation-duration:8.5s;animation-delay:-3s"></div>
+  <div class="ny-confetti-color" style="left:63%;background:#ff8a8a;animation-duration:12s;animation-delay:-8s"></div>
+  <div class="ny-confetti-color" style="left:72%;background:#60a5fa;animation-duration:9.5s;animation-delay:-2s"></div>
+  <div class="ny-confetti-color" style="left:81%;background:#fbbf24;animation-duration:7.5s;animation-delay:-5s"></div>
+  <div class="ny-confetti-color" style="left:90%;background:#4ade80;animation-duration:11.5s;animation-delay:-7s"></div>
+  <div class="ny-confetti-color" style="left:96%;background:#f7e08a;animation-duration:8s;animation-delay:-4s"></div>
+</div>
+<div id="nySnow" aria-hidden="true">
+  <span style="left:3%;animation-duration:8s;animation-delay:-2s">✨</span><span style="left:9%;animation-duration:10s;animation-delay:-6s">✦</span>
+  <span style="left:16%;animation-duration:7s;animation-delay:-4s">★</span><span style="left:23%;animation-duration:12s;animation-delay:-8s">🪙</span>
+  <span style="left:31%;animation-duration:9s;animation-delay:-1s">✧</span><span style="left:38%;animation-duration:11s;animation-delay:-5s">💫</span>
+  <span style="left:46%;animation-duration:8.5s;animation-delay:-3s">✨</span><span style="left:54%;animation-duration:10.5s;animation-delay:-7s">☆</span>
+  <span style="left:61%;animation-duration:7.5s;animation-delay:-2s">✦</span><span style="left:69%;animation-duration:12.5s;animation-delay:-9s">🪙</span>
+  <span style="left:77%;animation-duration:9.5s;animation-delay:-4s">✧</span><span style="left:84%;animation-duration:11.5s;animation-delay:-6s">★</span>
+  <span style="left:92%;animation-duration:8.5s;animation-delay:-1s">💫</span><span style="left:97%;animation-duration:10s;animation-delay:-5s">✨</span>
+</div>
+<div id="nyMascot" aria-hidden="true">🎅</div>
+<div id="nyFooterBadge">🎊 FELIZ 2027 🎊</div>
 
 <header>
   <div class="hwrap">

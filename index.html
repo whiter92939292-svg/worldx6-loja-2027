@@ -523,6 +523,8 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
       <button class="region-btn" data-region="asia">🌏 Ásia</button>
       <button class="region-btn" data-region="americaSul">🌎 América do Sul</button>
       <button class="region-btn" data-region="americaNorte">🌎 América do Norte</button>
+      <button class="region-btn" data-region="americaCentral">🌎 América Central</button>
+      <button class="region-btn" data-region="caribe">🏝️ Caribe</button>
       <button class="region-btn" data-region="africa">🌍 África</button>
       <button class="region-btn" data-region="orienteMedio">🕌 Oriente Médio</button>
       <button class="region-btn" data-region="oceania">🌏 Oceania</button>
@@ -873,7 +875,28 @@ const COUNTRIES = [
   {n:'Marrocos',        code:'ma', f:'🇲🇦', p:250e9, pop:'37 mi',   res:'Fosfato, Turismo, Agro',  b:'+8% recursos'},
   {n:'Argélia',         code:'dz', f:'🇩🇿', p:230e9, pop:'44 mi',   res:'Gás, Petróleo',           b:'+9% energia'},
   {n:'Nova Zelândia',   code:'nz', f:'🇳🇿', p:350e9, pop:'5 mi',    res:'Agro, Turismo',           b:'+10% economia'},
-  {n:'Islândia',        code:'is', f:'🇮🇸', p:250e9, pop:'370 mil', res:'Turismo, Geotérmica',     b:'+12% energia'}
+  {n:'Islândia',        code:'is', f:'🇮🇸', p:250e9, pop:'370 mil', res:'Turismo, Geotérmica',     b:'+12% energia'},
+  {n:'Quênia',          code:'ke', f:'🇰🇪', p:180e9, pop:'53 mi',   res:'Agro, Turismo, Tecnologia', b:'+7% economia'},
+  {n:'Etiópia',         code:'et', f:'🇪🇹', p:160e9, pop:'120 mi',  res:'Café, Agro',               b:'+6% população'},
+  {n:'Angola',          code:'ao', f:'🇦🇴', p:200e9, pop:'33 mi',   res:'Petróleo, Diamante',       b:'+9% recursos'},
+  {n:'Guatemala',       code:'gt', f:'🇬🇹', p:120e9, pop:'17 mi',   res:'Café, Agro, Têxtil',       b:'+5% agro'},
+  {n:'Honduras',        code:'hn', f:'🇭🇳', p:80e9,  pop:'10 mi',   res:'Café, Banana, Têxtil',     b:'+4% agro'},
+  {n:'El Salvador',     code:'sv', f:'🇸🇻', p:70e9,  pop:'6,3 mi', res:'Café, Têxtil, Turismo',    b:'+4% economia'},
+  {n:'Nicarágua',       code:'ni', f:'🇳🇮', p:60e9,  pop:'6,7 mi', res:'Agro, Café, Ouro',         b:'+4% agro'},
+  {n:'Costa Rica',      code:'cr', f:'🇨🇷', p:100e9, pop:'5 mi',   res:'Turismo, Café, Tecnologia', b:'+6% turismo'},
+  {n:'Panamá',          code:'pa', f:'🇵🇦', p:130e9, pop:'4,4 mi', res:'Canal, Finanças, Turismo',  b:'+8% comércio'},
+  {n:'Jamaica',         code:'jm', f:'🇯🇲', p:70e9,  pop:'2,8 mi', res:'Turismo, Bauxita, Reggae', b:'+5% turismo'},
+  {n:'Haiti',           code:'ht', f:'🇭🇹', p:40e9,  pop:'11 mi',  res:'Café, Têxtil, Agro',       b:'+3% população'},
+  {n:'República Dominicana', code:'do', f:'🇩🇴', p:110e9, pop:'11 mi', res:'Turismo, Açúcar, Ouro', b:'+6% turismo'},
+  {n:'Trindade e Tobago', code:'tt', f:'🇹🇹', p:90e9, pop:'1,5 mi', res:'Petróleo, Gás, Turismo', b:'+7% energia'},
+  {n:'Bahamas',         code:'bs', f:'🇧🇸', p:100e9, pop:'400 mil', res:'Turismo, Finanças',      b:'+8% finanças'},
+  {n:'Venezuela',       code:'ve', f:'🇻🇪', p:190e9, pop:'28 mi',  res:'Petróleo, Ouro, Gás',     b:'+10% energia'},
+  {n:'Bolívia',         code:'bo', f:'🇧🇴', p:130e9, pop:'12 mi',  res:'Gás, Lítio, Prata',       b:'+6% recursos'},
+  {n:'Equador',         code:'ec', f:'🇪🇨', p:120e9, pop:'18 mi',  res:'Petróleo, Banana, Cacau', b:'+6% agro'},
+  {n:'Uruguai',         code:'uy', f:'🇺🇾', p:110e9, pop:'3,5 mi', res:'Carne, Agro, Turismo',    b:'+6% economia'},
+  {n:'Paraguai',        code:'py', f:'🇵🇾', p:100e9, pop:'7 mi',   res:'Soja, Agro, Hidrelétrica',b:'+5% agro'},
+  {n:'Guiana',          code:'gy', f:'🇬🇾', p:60e9,  pop:'800 mil',res:'Ouro, Bauxita, Agro',     b:'+4% recursos'},
+  {n:'Suriname',        code:'sr', f:'🇸🇷', p:50e9,  pop:'600 mil',res:'Ouro, Bauxita, Petróleo', b:'+4% recursos'}
 ];
 
 const PRIZES = [
@@ -1351,7 +1374,12 @@ const COUNTRY_REGIONS = {
   'Brasil':'americaSul','Argentina':'americaSul','Colômbia':'americaSul','Chile':'americaSul',
   'Peru':'americaSul','Venezuela':'americaSul','Bolívia':'americaSul','Equador':'americaSul',
   'Uruguai':'americaSul','Paraguai':'americaSul',
-  'Estados Unidos':'americaNorte','Canadá':'americaNorte','México':'americaNorte','Cuba':'americaNorte',
+  'Estados Unidos':'americaNorte','Canadá':'americaNorte','México':'americaNorte',
+  'Guatemala':'americaCentral','Honduras':'americaCentral','El Salvador':'americaCentral',
+  'Nicarágua':'americaCentral','Costa Rica':'americaCentral','Panamá':'americaCentral',
+  'Cuba':'caribe','Jamaica':'caribe','Haiti':'caribe','República Dominicana':'caribe',
+  'Trindade e Tobago':'caribe','Bahamas':'caribe',
+  'Guiana':'americaSul','Suriname':'americaSul',
   'Reino Unido':'europa','Alemanha':'europa','França':'europa','Suíça':'europa',
   'Itália':'europa','Espanha':'europa','Suécia':'europa','Holanda':'europa',
   'Polônia':'europa','Portugal':'europa','Grécia':'europa','Ucrânia':'europa',

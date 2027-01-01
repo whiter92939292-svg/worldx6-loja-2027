@@ -2114,5 +2114,80 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 </script>
+<script>
+(function(){
+  'use strict';
+  function injectCSS(){
+    if(document.getElementById('ny-theme-css')) return;
+    const s = document.createElement('style');
+    s.id = 'ny-theme-css';
+    s.textContent = `
+      #nySnow{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+      #nySnow span{position:absolute;top:-30px;color:#f7e08a;font-size:14px;opacity:.7;user-select:none;animation:nyFall linear infinite;filter:drop-shadow(0 0 6px rgba(212,175,55,.6))}
+      @keyframes nyFall{0%{transform:translateY(0) rotate(0deg);opacity:0}10%{opacity:.8}90%{opacity:.8}100%{transform:translateY(105vh) rotate(360deg);opacity:0}}
+      .ny-confetti-color{position:fixed;top:-20px;z-index:5;pointer-events:none;width:8px;height:12px;opacity:.9;animation:nyConfettiFall linear infinite}
+      @keyframes nyConfettiFall{0%{transform:translateY(0) rotate(0deg);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:0}}
+      #nyFooterBadge{position:fixed;bottom:16px;right:16px;z-index:100;background:linear-gradient(135deg,#1a1500,#2a2000);border:1px solid #d4af37;border-radius:999px;padding:8px 16px;font-size:11px;font-weight:700;letter-spacing:1.5px;color:#f7e08a;box-shadow:0 4px 20px rgba(212,175,55,.4),0 0 30px rgba(212,175,55,.2);animation:nyFooterFloat 3s ease-in-out infinite;cursor:pointer;user-select:none}
+      @keyframes nyFooterFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+      .ny-mascot{position:fixed;bottom:80px;right:16px;z-index:99;font-size:36px;animation:nyMascotBob 3s ease-in-out infinite;filter:drop-shadow(0 4px 12px rgba(212,175,55,.4));cursor:pointer;user-select:none}
+      @keyframes nyMascotBob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(5deg)}}
+    `;
+    document.head.appendChild(s);
+  }
+  function injectSnow(){
+    if(document.getElementById('nySnow')) return;
+    const box = document.createElement('div');
+    box.id = 'nySnow';
+    const chars = ['✦','✧','✨','★','☆','🪙','💫'];
+    for(let i=0;i<28;i++){
+      const particle = document.createElement('span');
+      particle.textContent = chars[Math.floor(Math.random()*chars.length)];
+      particle.style.left = (Math.random()*100)+'%';
+      particle.style.fontSize = (10+Math.random()*12)+'px';
+      particle.style.animationDuration = (6+Math.random()*8)+'s';
+      particle.style.animationDelay = (-Math.random()*10)+'s';
+      particle.style.opacity = 0.4+Math.random()*0.5;
+      box.appendChild(particle);
+    }
+    document.body.appendChild(box);
+  }
+  function injectConfetti(){
+    if(document.getElementById('nyConfetti')) return;
+    const box = document.createElement('div');
+    box.id = 'nyConfetti';
+    const colors = ['#d4af37','#f7e08a','#ff8a8a','#4ade80','#60a5fa','#fbbf24','#a78bfa'];
+    for(let i=0;i<18;i++){
+      const piece = document.createElement('div');
+      piece.className = 'ny-confetti-color';
+      piece.style.left = (Math.random()*100)+'%';
+      piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+      piece.style.animationDuration = (7+Math.random()*6)+'s';
+      piece.style.animationDelay = (-Math.random()*8)+'s';
+      box.appendChild(piece);
+    }
+    document.body.appendChild(box);
+  }
+  function apply(){
+    injectCSS();
+    injectSnow();
+    injectConfetti();
+    if(!document.getElementById('nyFooterBadge')){
+      const badge = document.createElement('div');
+      badge.id = 'nyFooterBadge';
+      badge.textContent = '🎊 FELIZ 2027 🎊';
+      document.body.appendChild(badge);
+    }
+    if(!document.getElementById('nyMascot')){
+      const mascot = document.createElement('div');
+      mascot.id = 'nyMascot';
+      mascot.className = 'ny-mascot';
+      mascot.textContent = '🎅';
+      document.body.appendChild(mascot);
+    }
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded',apply);
+  else apply();
+})();
+</script>
 </body>
 </html>

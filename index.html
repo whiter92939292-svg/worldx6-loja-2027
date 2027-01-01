@@ -913,7 +913,8 @@ const DEFAULT = {
   player:{ name:'Jogador', main:'', flag:'✡️', flagImg:'', balance:1e12, troops:0, countries:[] },
   receipts:[], transactions:[],
   seq:0, seqT:0, seqP:0,
-  sentCodes:[], usedCodes:[], usedPromoCodes:[]
+  sentCodes:[], usedCodes:[], usedPromoCodes:[],
+  spins:{ used:0, cooldownUntil:0 }
 };
 
 let S = loadState();
@@ -934,6 +935,9 @@ function loadState(){
     out.sentCodes = Array.isArray(d.sentCodes) ? d.sentCodes : [];
     out.usedCodes = Array.isArray(d.usedCodes) ? d.usedCodes : [];
     out.usedPromoCodes = Array.isArray(d.usedPromoCodes) ? d.usedPromoCodes : [];
+    out.spins = Object.assign({}, DEFAULT.spins, d.spins || {});
+    if(typeof out.spins.used !== 'number') out.spins.used = 0;
+    if(typeof out.spins.cooldownUntil !== 'number') out.spins.cooldownUntil = 0;
     return out;
   }catch(e){ return JSON.parse(JSON.stringify(DEFAULT)); }
 }
@@ -1138,23 +1142,25 @@ function buyCountry(name){
   const c = COUNTRIES.find(x => x.n === name);
   if(!c) return;
   if(S.player.countries.includes(c.n)){ toast('Você já possui ' + c.n + '!', true); return; }
-  if(S.player.balance < c.p){ toast('Saldo insuficiente para adquirir ' + c.n + '.', true); return; }
+  const finalPrice = isNewYearPromoActive() ? Math.round(c.p * 0.5) : c.p;
+  if(S.player.balance < finalPrice){ toast('Saldo insuficiente para adquirir ' + c.n + '.', true); return; }
   openPrivacyModal({
     type:'country', name:c.n,
-    label:c.f + ' ' + c.n,
-    price:c.p, icon:'🌎'
+    label:c.f + ' ' + c.n + (isNewYearPromoActive() ? ' 🔥 -50%' : ''),
+    price:finalPrice, icon:'🌎'
   });
 }
 function executeBuyCountry(name, mode){
   const c = COUNTRIES.find(x => x.n === name);
   if(!c) return;
-  S.player.balance -= c.p;
+  const finalPrice = isNewYearPromoActive() ? Math.round(c.p * 0.5) : c.p;
+  S.player.balance -= finalPrice;
   S.player.countries.push(c.n);
-  addTx('compra', 'Compra de país: ' + c.n + ' (' + (mode === 'private' ? '🔒' : '🌐') + ')', -c.p);
+  addTx('compra', 'Compra de país: ' + c.n + (isNewYearPromoActive() ? ' 🔥 -50%' : '') + ' (' + (mode === 'private' ? '🔒' : '🌐') + ')', -finalPrice);
   const r = createReceipt({
     type:'country',
-    product:'Território — ' + c.n,
-    country:c.n, flag:c.f, code:c.code, value:c.p, privacy:mode
+    product:'Território — ' + c.n + (isNewYearPromoActive() ? ' 🔥 Promo Ano Novo -50%' : ''),
+    country:c.n, flag:c.f, code:c.code, value:finalPrice, privacy:mode
   });
   saveState(); renderAll();
   toast('✅ ' + c.n + ' adquirido! Comprovante ' + r.id + ' — ' + (mode === 'private' ? '🔒 PRIVADO' : '🌐 PÚBLICO'));
@@ -1230,6 +1236,96 @@ function removeFlagImage(){
 let spinning = false;
 let spinCount = 0;
 
+const NEW_YEAR_PROMO_START = Date.parse('2027-01-01T00:00:00Z');
+const NEW_YEAR_PROMO_END = Date.parse('2027-01-06T02:59:59Z');
+const MAX_FREE_SPINS = 2;
+const SPIN_COOLDOWN = 60 * 60 * 1000;
+
+function isNewYearPromoActive(){
+  const now = Date.now();
+  return now >= NEW_YEAR_PROMO_START && now <= NEW_YEAR_PROMO_END;
+}
+
+function injectNewYearPromoBanner(){
+  if(!isNewYearPromoActive()) return;
+  const grid = document.getElementById('countryGrid');
+  if(!grid) return;
+  if(document.getElementById('newYearPromoBar')) return;
+  grid.insertAdjacentHTML('beforebegin', `
+    <div id="newYearPromoBar" style="background:linear-gradient(135deg,#2a0a15,#4a0e28,#2a0a15);border:1px solid #e11d48;border-radius:14px;padding:14px 18px;margin-bottom:16px;text-align:center;box-shadow:0 0 30px rgba(225,29,72,.35)">
+      <b style="color:#ff8a8a;font-family:Georgia,serif;font-size:17px">🔥 PROMOÇÃO DE ANO NOVO — 50% OFF!</b>
+      <small style="display:block;margin-top:4px;color:#fca5a5">Todos os países com 50% de desconto até 05/01/2027 às 23:59 (BRT)</small>
+      <div id="newYearPromoCountdown" style="margin-top:6px;color:#fca5a5;font-family:'Courier New',monospace;font-weight:700"></div>
+    </div>
+  `);
+  updateNewYearPromoCountdown();
+  if(!window._newYearPromoTimer){
+    window._newYearPromoTimer = setInterval(updateNewYearPromoCountdown, 1000);
+  }
+}
+
+function updateNewYearPromoCountdown(){
+  const el = document.getElementById('newYearPromoCountdown');
+  const bar = document.getElementById('newYearPromoBar');
+  if(!el || !bar) return;
+  const remaining = NEW_YEAR_PROMO_END - Date.now();
+  if(remaining <= 0){
+    bar.remove();
+    renderCountries();
+    return;
+  }
+  const total = Math.floor(remaining / 1000);
+  const days = Math.floor(total / 86400);
+  const hours = Math.floor((total % 86400) / 3600);
+  const mins = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  el.textContent = (days ? days + 'd ' : '') + pad2(hours) + ':' + pad2(mins) + ':' + pad2(secs);
+}
+
+function ensureSpinFields(){
+  if(!S.spins) S.spins = {used:0,cooldownUntil:0};
+  if(typeof S.spins.used !== 'number') S.spins.used = 0;
+  if(typeof S.spins.cooldownUntil !== 'number') S.spins.cooldownUntil = 0;
+}
+function checkSpinReset(){
+  ensureSpinFields();
+  if(S.spins.cooldownUntil > 0 && Date.now() >= S.spins.cooldownUntil){
+    S.spins.used = 0;
+    S.spins.cooldownUntil = 0;
+  }
+}
+function getCooldownRemaining(){
+  ensureSpinFields();
+  checkSpinReset();
+  return Math.max(0, S.spins.cooldownUntil - Date.now());
+}
+function renderSpins(){
+  ensureSpinFields();
+  checkSpinReset();
+  const rem = getCooldownRemaining();
+  const remaining = Math.max(0, MAX_FREE_SPINS - S.spins.used);
+  const btn = document.getElementById('spinBtn');
+  if(!btn) return;
+  if(spinning) return;
+  if(rem > 0){
+    btn.disabled = true;
+    btn.textContent = '⏳ AGUARDE ' + formatCountdown(rem);
+  } else if(remaining <= 0){
+    btn.disabled = false;
+    btn.textContent = '🎰 GIROS GRATUITOS RECARREGADOS';
+  } else {
+    btn.disabled = false;
+    btn.textContent = '🎰 GIRAR A ROLETA (' + remaining + '/' + MAX_FREE_SPINS + ')';
+  }
+}
+function formatCountdown(ms){
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return pad2(h) + ':' + pad2(m) + ':' + pad2(s);
+}
+
 function buildWheel(){
   const wheel = document.getElementById('wheel');
   wheel.innerHTML = '';
@@ -1245,6 +1341,17 @@ function buildWheel(){
 }
 function spin(){
   if(spinning) return;
+  ensureSpinFields();
+  checkSpinReset();
+  if(getCooldownRemaining() > 0){
+    toast('⏳ Aguarde o próximo ciclo de giros.', true);
+    renderSpins();
+    return;
+  }
+  S.spins.used++;
+  if(S.spins.used >= MAX_FREE_SPINS){
+    S.spins.cooldownUntil = Date.now() + SPIN_COOLDOWN;
+  }
   spinning = true;
   const btn = document.getElementById('spinBtn');
   btn.disabled = true; btn.textContent = '🎲 GIRANDO...';
@@ -1287,7 +1394,7 @@ function spin(){
     document.getElementById('rouletteResult').textContent = msg;
     toast(msg);
     spinning = false;
-    btn.disabled = false; btn.textContent = '🎰 GIRAR A ROLETA';
+    renderSpins();
   }, 4700);
 }
 
@@ -1407,7 +1514,8 @@ function renderCountries(){
   }
   grid.innerHTML = list.map(c => {
     const owned = S.player.countries.includes(c.n);
-    const canAfford = S.player.balance >= c.p;
+    const finalPrice = isNewYearPromoActive() ? Math.round(c.p * 0.5) : c.p;
+    const canAfford = S.player.balance >= finalPrice;
     const isMe = S.player.main === c.n;
     const avatarHTML = playerSrc.kind === 'photo'
       ? '<img src="' + playerSrc.value + '" alt="avatar" style="width:16px;height:16px;border-radius:50%;object-fit:cover;border:1px solid #93c5fd;vertical-align:middle;">'
@@ -1415,9 +1523,13 @@ function renderCountries(){
     return `
       <div class="card country ${owned ? 'owned' : ''}">
         ${isMe ? '<div style="position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;background:rgba(96,165,250,.18);color:#93c5fd;border:1px solid rgba(96,165,250,.45);padding:3px 8px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:1.2px;z-index:2">'+avatarHTML+' 🪪 VOCÊ É</div>' : ''}
+        ${isNewYearPromoActive() ? '<div style="position:absolute;top:10px;right:10px;background:linear-gradient(135deg,#e11d48,#be123c);color:#fff;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:1px;z-index:3;box-shadow:0 0 12px rgba(225,29,72,.5)">🔥 -50%</div>' : ''}
         <div class="flag">${flagHTML(c.code, c.f, 160)}</div>
         <h3>${esc(c.n)}</h3>
-        <div class="price">${money(c.p)}</div>
+        <div class="price" ${isNewYearPromoActive() ? 'style="display:flex;flex-direction:column;align-items:center;gap:2px"' : ''}>
+          ${isNewYearPromoActive() ? '<span style="text-decoration:line-through;color:#6b6355;font-size:11px">' + money(c.p) + '</span>' : ''}
+          <span ${isNewYearPromoActive() ? 'style="color:#f87171;font-size:17px"' : ''}>${money(finalPrice)}</span>
+        </div>
         <ul>
           <li><span>População</span><b>${esc(c.pop)}</b></li>
           <li><span>Recursos</span><b>${esc(c.res)}</b></li>
@@ -1428,6 +1540,7 @@ function renderCountries(){
         </button>
       </div>`;
   }).join('');
+  injectNewYearPromoBanner();
 }
 function renderProfile(){
   const inpName = document.getElementById('inpName');
@@ -1695,6 +1808,7 @@ const PROMO_CODES = [
   {code:'TOPUSA', category:'temporada', type:'cash', amount:3e6, start:'2027-01-01T00:00:00Z', end:'2027-03-31T23:59:59Z', desc:'Top USA!'},
   {code:'TOPINDONESIA', category:'temporada', type:'cash', amount:2e6, start:'2027-01-01T00:00:00Z', end:'2027-03-31T23:59:59Z', desc:'Top Indonésia!'},
   {code:'TOPBRITANICO', category:'temporada', type:'cash', amount:1e6, start:'2027-01-01T00:00:00Z', end:'2027-03-31T23:59:59Z', desc:'Top Britânico!'},
+  {code:'Torajin.ama.Edson', category:'meme', type:'troops', amount:5000, start:'2027-01-01T00:00:00Z', end:'2027-12-31T23:59:59Z', desc:'5.000 tropas de presente!'},
   {code:'CADEOMEUDINHEIRO', category:'meme', type:'cash', amount:1e6, start:'2027-01-01T00:00:00Z', end:'2027-12-31T23:59:59Z', desc:'Meme do ano!'}
 ];
 const PROMO_CATEGORIES = {
@@ -1721,7 +1835,7 @@ function renderPromoCodes(){
 function normalizePromoCode(value){
   return String(value || '').toUpperCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-    .replace(/\s+/g,'');
+    .replace(/[\s.\-_]/g,'');
 }
 function renderNewYearGreeting(){
   const greeting = document.getElementById('nyGreeting');

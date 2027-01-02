@@ -571,7 +571,7 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
 
   <section id="tropas">
     <h2 class="title">🪖 Loja de Tropas</h2>
-    <p class="subtitle">Adquira soldados para o seu país. As tropas compradas são adicionadas automaticamente ao seu estoque.</p>
+    <p class="subtitle">Adquira soldados para o seu país. Pacotes a partir de 10.000 tropas com 35% OFF até 05/02/2027. As tropas compradas são adicionadas automaticamente ao seu estoque.</p>
     <div class="troop-grid">
       <div class="troop-card">
         <div class="big">🪖</div>
@@ -2230,132 +2230,110 @@ document.addEventListener('visibilitychange', () => {
 (function(){
   'use strict';
 
-  const BASE_PRICE = 1e12;
-  const DISCOUNT = 0.35;
   const PROMO_START = Date.parse('2027-01-01T00:00:00Z');
-  const PROMO_END = Date.parse('2027-01-06T02:59:59Z');
-  const TROOP_QTY = 1000000000;
-  const DISCOUNTED_PRICE = Math.round(BASE_PRICE * (1 - DISCOUNT));
+  const PROMO_END = Date.parse('2027-02-06T02:59:59Z');
+  const DISCOUNT = 0.35;
+  const PACKAGES = [
+    {troops:10, price:100, title:'10 TROPAS', subtitle:'Pelotão básico de infantaria', icon:'🪖'},
+    {troops:100, price:1000, title:'100 TROPAS', subtitle:'Batalhão completo de combate', icon:'⚔️'},
+    {troops:1000, price:10000, title:'1.000 TROPAS', subtitle:'Companhia de infantaria', icon:'🪖'},
+    {troops:10000, price:100000, title:'10.000 TROPAS', subtitle:'Divisão de combate', icon:'⚔️', promo:true},
+    {troops:100000, price:1000000, title:'100.000 TROPAS', subtitle:'Exército completo', icon:'👑', promo:true},
+    {troops:1000000, price:10000000, title:'1 MILHÃO DE TROPAS', subtitle:'Legião de elite', icon:'👑', promo:true},
+    {troops:10000000, price:100000000, title:'10 MILHÕES DE TROPAS', subtitle:'Força de invasão', icon:'👑', promo:true},
+    {troops:100000000, price:1000000000, title:'100 MILHÕES DE TROPAS', subtitle:'Exército imperial', icon:'👑', promo:true},
+    {troops:1000000000, price:1000000000000, title:'1 BILHÃO DE TROPAS', subtitle:'Exército imperial · Promoção de Ano Novo!', icon:'👑', promo:true, santa:true}
+  ];
 
-  function getNow(){
-    try{
-      if(typeof TIME_OFFSET !== 'undefined' && TIME_OFFSET) return Date.now() + TIME_OFFSET;
-    }catch(e){}
-    return Date.now();
-  }
   function isPromoActive(){
-    const now = getNow();
+    const now = Date.now();
     return now >= PROMO_START && now <= PROMO_END;
   }
-  function currentPrice(){
-    return isPromoActive() ? DISCOUNTED_PRICE : BASE_PRICE;
+  function packagePrice(pack){
+    return pack.promo && isPromoActive() ? Math.round(pack.price * (1 - DISCOUNT)) : pack.price;
   }
-
-  function injectCSS(){
-    if(document.getElementById('big-troop-css')) return;
+  function formatTroops(qty){
+    return qty.toLocaleString('pt-BR') + ' tropas';
+  }
+  function renderPackages(){
+    const grid = document.querySelector('.troop-grid');
+    if(!grid) return;
+    grid.innerHTML = PACKAGES.map(pack => {
+      const discounted = pack.promo && isPromoActive();
+      const price = packagePrice(pack);
+      return `
+        <div class="troop-card troop-design ${discounted ? 'promo' : ''}">
+          ${discounted ? '<div class="troop-design-badge">🔥 -35%</div>' : ''}
+          <span class="troop-design-confetti confetti-one">✨</span>
+          <span class="troop-design-confetti confetti-two">🎉</span>
+          <span class="troop-design-confetti confetti-three">🪙</span>
+          <div class="troop-design-crown">${pack.icon}</div>
+          <h3 class="troop-design-title">${pack.title}</h3>
+          ${discounted ? '<div class="troop-design-old">' + money(pack.price) + '</div>' : ''}
+          <div class="troop-design-price">${money(price)}</div>
+          <div class="troop-design-subtitle">${pack.subtitle}</div>
+          <button class="btn-gold" data-troops="${pack.troops}" data-price="${price}">COMPRAR ${pack.title}</button>
+          ${pack.santa ? '<span class="troop-design-santa" aria-hidden="true">🎅</span>' : ''}
+        </div>`;
+    }).join('');
+  }
+  function injectStyles(){
+    if(document.getElementById('troop-design-css')) return;
     const style = document.createElement('style');
-    style.id = 'big-troop-css';
+    style.id = 'troop-design-css';
     style.textContent = `
-      .troop-card.mega{background:linear-gradient(150deg,#1a1500,#2a1500,#1a1500);border-color:var(--gold);box-shadow:0 0 40px rgba(212,175,55,.25),0 12px 40px rgba(0,0,0,.6);position:relative;overflow:hidden}
-      .troop-card.mega::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 300px 120px at 50% 0%,rgba(212,175,55,.25),transparent 70%);pointer-events:none;animation:megaGlow 3s ease-in-out infinite}
-      @keyframes megaGlow{0%,100%{opacity:.6}50%{opacity:1}}
-      .troop-card.mega .big{font-size:52px;position:relative;z-index:2;filter:drop-shadow(0 0 20px rgba(212,175,55,.7));animation:megaFloat 3s ease-in-out infinite}
-      @keyframes megaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-      .troop-card.mega h3{font-size:22px;letter-spacing:2px;background:linear-gradient(180deg,#fff8dc,var(--gold-l),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;z-index:2}
-      .troop-card.mega .p{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;z-index:2;margin-bottom:8px}
-      .troop-card.mega .p .old{text-decoration:line-through;color:#6b6355;font-size:13px;font-weight:600}
-      .troop-card.mega .p .new{font-size:26px;font-weight:900;color:#f87171;text-shadow:0 0 16px rgba(248,113,113,.5)}
-      .troop-card.mega .p .new.normal{color:var(--gold);text-shadow:0 0 16px rgba(212,175,55,.4)}
-      .troop-card.mega .badge-promo{position:absolute;top:10px;right:10px;z-index:3;background:linear-gradient(135deg,#e11d48,#be123c);color:#fff;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:1px;box-shadow:0 0 12px rgba(225,29,72,.5);animation:promoBadgePulse 1.8s ease-in-out infinite}
-      @keyframes promoBadgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-      .troop-card.mega small{position:relative;z-index:2;color:#d4c99a;font-size:12px}
-      .troop-card.mega .btn-gold{position:relative;z-index:2;padding:13px;font-size:13px;background:linear-gradient(135deg,#f7e08a,#d4af37,#f7e08a);background-size:200% 100%;animation:megaBtnShine 3s linear infinite}
-      @keyframes megaBtnShine{0%{background-position:0% 0}100%{background-position:200% 0}}
+      .troop-card.troop-design{position:relative;background:radial-gradient(circle at top,#2b220d 0%,#14110a 55%,#0b0a07 100%);border:1px solid rgba(212,175,55,.35);border-radius:20px;padding:28px 18px 20px;text-align:center;box-shadow:0 0 25px rgba(255,200,50,.12);overflow:hidden}
+      .troop-card.troop-design.promo{background:radial-gradient(circle at top,#33260e 0%,#18130a 55%,#0b0906 100%);border-color:rgba(245,200,90,.6);box-shadow:0 0 35px rgba(255,190,50,.22)}
+      .troop-design-badge{position:absolute;top:14px;right:14px;background:linear-gradient(90deg,#ff2e63,#d81b4a);color:#fff;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;box-shadow:0 0 12px rgba(255,46,99,.6);z-index:3}
+      .troop-design-crown{font-size:42px;margin-bottom:8px;filter:drop-shadow(0 0 10px rgba(255,200,50,.6))}
+      .troop-design-title{font-family:Georgia,'Times New Roman',serif!important;font-size:22px!important;font-weight:800!important;letter-spacing:1px;color:#f3d37a!important;text-shadow:0 0 12px rgba(243,211,122,.35);margin-bottom:6px}
+      .troop-design-old{font-size:14px;color:#9c9485;text-decoration:line-through;margin-bottom:2px}
+      .troop-design-price{font-size:26px;font-weight:900;color:#f7dc84;text-shadow:0 0 14px rgba(247,220,132,.45);margin-bottom:6px}
+      .troop-design.promo .troop-design-price{color:#ff5e7e;text-shadow:0 0 16px rgba(255,94,126,.55)}
+      .troop-design-subtitle{font-size:13px;color:#c8c0b0;margin-bottom:18px}
+      .troop-design .btn-gold{width:100%;border-radius:14px;padding:15px 12px;font-size:14px;font-weight:800;letter-spacing:.5px}
+      .troop-design-confetti{position:absolute;font-size:14px;pointer-events:none;opacity:.9;z-index:1}
+      .troop-design .confetti-one{top:18px;left:22px}.troop-design .confetti-two{top:36px;right:26px}.troop-design .confetti-three{bottom:60px;left:14px}
+      .troop-design-santa{position:absolute;right:10px;bottom:10px;font-size:38px;z-index:3;filter:drop-shadow(0 0 8px rgba(255,255,255,.35))}
     `;
     document.head.appendChild(style);
   }
-
-  function injectCard(){
+  function init(){
+    if(typeof S === 'undefined'){setTimeout(init,200);return}
     const grid = document.querySelector('.troop-grid');
-    if(!grid || document.getElementById('megaTroopCard')) return;
-
-    const promo = isPromoActive();
-    const price = currentPrice();
-    const priceHTML = promo
-      ? `<span class="old">${money(BASE_PRICE)}</span><span class="new">${money(price)}</span>`
-      : `<span class="new normal">${money(price)}</span>`;
-    const badge = promo ? '<div class="badge-promo">🔥 -35%</div>' : '';
-    const subtitle = promo ? 'Exército imperial · Promoção de Ano Novo!' : 'Exército imperial · Pacote lendário';
-
-    const card = document.createElement('div');
-    card.id = 'megaTroopCard';
-    card.className = 'troop-card mega';
-    card.innerHTML = `
-      ${badge}
-      <div class="big">👑</div>
-      <h3>1 BILHÃO DE TROPAS</h3>
-      <div class="p">${priceHTML}</div>
-      <small>${subtitle}</small>
-      <button class="btn-gold" data-troops="${TROOP_QTY}" data-price="${price}">COMPRAR 1 BILHÃO DE TROPAS</button>
-    `;
-    grid.appendChild(card);
-
-    card.querySelector('button[data-troops]').addEventListener('click', () => {
-      const current = currentPrice();
-      if(S.player.balance < current){
-        toast('Saldo insuficiente para comprar 1 bilhão de tropas.', true);
+    if(!grid){setTimeout(init,200);return}
+    injectStyles();
+    renderPackages();
+    grid.addEventListener('click',event => {
+      const button = event.target.closest('button[data-troops]');
+      if(!button) return;
+      const pack = PACKAGES.find(item => item.troops === Number(button.dataset.troops));
+      if(!pack) return;
+      const price = packagePrice(pack);
+      if(S.player.balance < price){
+        toast('Saldo insuficiente para comprar ' + formatTroops(pack.troops) + '.',true);
         return;
       }
       openPrivacyModal({
         type:'troops',
-        qty:TROOP_QTY,
-        price:current,
-        label:'1.000.000.000 tropas' + (isPromoActive() ? ' 🔥 -35%' : ''),
-        icon:'👑'
+        qty:pack.troops,
+        price,
+        label:formatTroops(pack.troops) + (pack.promo && isPromoActive() ? ' 🔥 -35%' : ''),
+        icon:pack.icon
       });
     });
-  }
-
-  function refreshCard(){
-    const card = document.getElementById('megaTroopCard');
-    if(!card) return;
-    const promo = isPromoActive();
-    const price = currentPrice();
-    const priceBox = card.querySelector('.p');
-    if(priceBox){
-      priceBox.innerHTML = promo
-        ? `<span class="old">${money(BASE_PRICE)}</span><span class="new">${money(price)}</span>`
-        : `<span class="new normal">${money(price)}</span>`;
-    }
-    let badge = card.querySelector('.badge-promo');
-    if(promo && !badge){
-      card.insertAdjacentHTML('afterbegin','<div class="badge-promo">🔥 -35%</div>');
-    }else if(!promo && badge){
-      badge.remove();
-    }
-    const button = card.querySelector('button[data-troops]');
-    if(button) button.dataset.price = price;
-    const subtitle = card.querySelector('small');
-    if(subtitle){
-      subtitle.textContent = promo
-        ? 'Exército imperial · Promoção de Ano Novo!'
-        : 'Exército imperial · Pacote lendário';
-    }
-  }
-
-  function init(){
-    if(typeof COUNTRIES === 'undefined' || typeof S === 'undefined'){
-      setTimeout(init,400);
-      return;
-    }
-    injectCSS();
-    injectCard();
-    setInterval(refreshCard,5000);
+    setInterval(() => {
+      const active = isPromoActive();
+      if(grid.dataset.promoActive !== String(active)){
+        grid.dataset.promoActive = String(active);
+        renderPackages();
+      }
+    },1000);
   }
   if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded',() => setTimeout(init,800));
+    document.addEventListener('DOMContentLoaded',init);
   }else{
-    setTimeout(init,800);
+    init();
   }
 })();
 </script>

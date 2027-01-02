@@ -253,6 +253,46 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
 .result-big{font-size:19px;color:var(--gold-l);font-family:Georgia,serif;min-height:28px}
 
 .profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.profile-overview{
+  background:radial-gradient(circle at top,#2b220d 0%,#14110a 55%,#0b0a07 100%);
+  border:1px solid rgba(243,211,122,.45);border-radius:22px;padding:24px 18px;
+  box-shadow:0 0 30px rgba(255,200,50,.15);text-align:center;margin-bottom:18px;
+}
+.profile-avatar{
+  width:96px;height:96px;margin:0 auto 10px;border-radius:50%;
+  display:grid;place-items:center;overflow:hidden;font-size:46px;
+  background:linear-gradient(180deg,#ffe694,#cfa132);border:3px solid #fff3c4;
+  box-shadow:0 0 22px rgba(255,210,90,.55);
+}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-name{font-family:Georgia,serif;font-size:22px;color:#f7dc84}
+.profile-country{font-size:13px;color:#d6ccb6;margin:4px 0 6px;font-weight:700}
+.profile-local-note{font-size:11px;color:#a89f8d;margin:4px 0 8px}
+.profile-country-button{margin:0 0 6px;padding:7px 14px;border-radius:999px}
+.profile-rank{
+  display:inline-block;background:rgba(243,211,122,.15);border:1px solid rgba(243,211,122,.55);
+  color:#ffe694;font-size:13px;font-weight:800;padding:5px 14px;border-radius:999px;margin:8px 0 12px;
+}
+.profile-progress{background:rgba(255,255,255,.08);height:10px;border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.profile-progress-bar{height:100%;width:0;background:linear-gradient(90deg,#f0c95c,#ffe694);transition:width .4s ease}
+.profile-progress-text{font-size:11px;color:#b8af9c}
+.profile-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.profile-stat{
+  background:radial-gradient(circle at top,#241d0d,#100e09);border:1px solid rgba(243,211,122,.3);
+  border-radius:16px;padding:14px 10px;text-align:center;min-width:0;
+}
+.profile-stat small{display:block;font-size:10px;color:#b8af9c;text-transform:uppercase;margin-bottom:4px}
+.profile-stat b{display:block;font-size:16px;font-weight:900;color:#f7dc84;overflow-wrap:anywhere}
+.profile-medals{display:flex;flex-wrap:wrap;gap:8px}
+.profile-medal{
+  background:rgba(243,211,122,.12);border:1px solid rgba(243,211,122,.45);
+  border-radius:999px;padding:6px 12px;font-size:12px;color:#ffe694;font-weight:700;
+}
+.profile-history{list-style:none;display:flex;flex-direction:column;gap:8px}
+.profile-history-item{
+  background:rgba(255,255,255,.04);border-left:3px solid #f0c95c;padding:9px 10px;
+  border-radius:8px;font-size:13px;color:#ddd4c2;text-align:left;
+}
 .stat{
   background:linear-gradient(150deg,#151515,#0a0a0a);
   border:1px solid var(--border);border-radius:14px;padding:18px;
@@ -647,13 +687,25 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
 
   <section id="perfil">
     <h2 class="title">👤 Perfil do Jogador</h2>
-    <p class="subtitle">Escolha <b>qual país você é</b>. Sua bandeira será a dele — e se a bandeira desse país mudar na loja, a sua muda junto.</p>
+    <p class="subtitle">Veja seu comandante, progresso, conquistas e atividade da conta neste navegador.</p>
 
-    <div class="profile-grid" style="margin-bottom:24px">
-      <div class="stat"><div class="ico">💰</div><div><small>SALDO</small><b id="pBalance">—</b></div></div>
-      <div class="stat"><div class="ico">🪖</div><div><small>TROPAS</small><b id="pTroops">0</b></div></div>
-      <div class="stat"><div class="ico">🌍</div><div><small>PAÍSES COMPRADOS</small><b id="pCountries">0</b></div></div>
-      <div class="stat"><div class="ico">🧾</div><div><small>COMPRAS</small><b id="pReceipts">0</b></div></div>
+    <div class="profile-overview">
+      <div class="profile-avatar" id="profileAvatar">✡️</div>
+      <div class="profile-name" id="profileName">Jogador</div>
+      <div class="profile-country" id="profileCountry">País não escolhido</div>
+      <div class="profile-local-note">Perfil local · salvo neste navegador</div>
+      <button class="btn-ghost profile-country-button" id="profileChooseCountry" type="button">🌍 Escolher país</button>
+      <div class="profile-rank" id="profileRank">Recruta</div>
+      <div class="profile-progress"><div class="profile-progress-bar" id="profileProgressBar"></div></div>
+      <div class="profile-progress-text" id="profileProgressText">0 / 10.000 tropas</div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="profile-stat"><small>💰 Saldo</small><b id="pBalance">—</b></div>
+      <div class="profile-stat"><small>🪖 Tropas</small><b id="pTroops">0</b></div>
+      <div class="profile-stat"><small>⚔️ Poder de combate</small><b id="pPower">0</b></div>
+      <div class="profile-stat"><small>🌍 Países comprados</small><b id="pCountries">0</b></div>
+      <div class="profile-stat"><small>🧾 Compras</small><b id="pReceipts">0</b></div>
     </div>
 
     <div class="card" style="padding:24px">
@@ -692,6 +744,15 @@ button,.btn{font-family:inherit;cursor:pointer;border-radius:10px;transition:.2s
       <button class="btn-gold" id="saveProfile" style="max-width:220px">💾 SALVAR PERFIL</button>
     </div>
 
+    <div class="divider"></div>
+    <div class="card" style="padding:18px;margin-bottom:20px">
+      <h3 class="title" style="font-size:16px">🏅 Conquistas</h3>
+      <div class="profile-medals" id="profileMedals"></div>
+    </div>
+    <div class="card" style="padding:18px;margin-bottom:20px">
+      <h3 class="title" style="font-size:16px">📜 Histórico de Compras</h3>
+      <ul class="profile-history" id="profileHistory"></ul>
+    </div>
     <div class="divider"></div>
     <h3 class="title" style="font-size:16px">💳 Histórico Financeiro</h3>
     <div id="txList"></div>
@@ -1505,6 +1566,7 @@ function renderBalance(){
   document.getElementById('chipTroops').textContent  = S.player.troops.toLocaleString('pt-BR');
   document.getElementById('pBalance').textContent    = money(S.player.balance);
   document.getElementById('pTroops').textContent     = S.player.troops.toLocaleString('pt-BR');
+  document.getElementById('pPower').textContent      = S.player.troops.toLocaleString('pt-BR');
   document.getElementById('pCountries').textContent  = S.player.countries.length;
   document.getElementById('pReceipts').textContent   = S.receipts.length;
   document.getElementById('troopStock').textContent  = S.player.troops.toLocaleString('pt-BR');
@@ -1579,7 +1641,61 @@ function renderCountries(){
   }).join('');
   injectNewYearPromoBanner();
 }
+function renderProfileOverview(){
+  const source = getPlayerFlagSource();
+  const avatar = document.getElementById('profileAvatar');
+  if(source.kind === 'photo'){
+    avatar.innerHTML = '<img src="' + esc(source.value) + '" alt="Foto do perfil">';
+  } else if(source.kind === 'country'){
+    avatar.innerHTML = flagHTML(source.code, source.value, 160);
+  } else {
+    avatar.textContent = source.value;
+  }
+
+  document.getElementById('profileName').textContent = S.player.name || 'Jogador';
+  const selectedCountry = S.player.main ? getCountryObj(S.player.main) : null;
+  document.getElementById('profileCountry').textContent = selectedCountry
+    ? selectedCountry.f + ' ' + selectedCountry.n
+    : 'País não escolhido';
+
+  const troopCount = Math.max(0, S.player.troops || 0);
+  const milestones = [0, 10000, 100000, 1000000, 10000000, 100000000, 1000000000];
+  const ranks = ['Recruta','Soldado','Capitão','General','Marechal','Lendário','Comandante'];
+  let level = 0;
+  for(let i=1;i<milestones.length;i++){
+    if(troopCount >= milestones[i]) level = i;
+  }
+  const floor = milestones[level];
+  const next = milestones[level + 1];
+  const progress = next
+    ? Math.min(100, Math.max(0, (troopCount - floor) / (next - floor) * 100))
+    : 100;
+  document.getElementById('profileRank').textContent = ranks[level];
+  document.getElementById('profileProgressBar').style.width = progress + '%';
+  document.getElementById('profileProgressText').textContent = next
+    ? troopCount.toLocaleString('pt-BR') + ' / ' + next.toLocaleString('pt-BR') + ' tropas'
+    : troopCount.toLocaleString('pt-BR') + ' tropas · patente máxima';
+
+  const medals = ['🌱 Iniciante'];
+  if(S.receipts.length > 0) medals.push('🛒 Primeira compra');
+  if(S.player.countries.length > 0) medals.push('🌎 Primeira nação');
+  if(troopCount >= 10000) medals.push('🪖 Exército de 10 mil');
+  if(S.player.balance >= 1e12) medals.push('💰 Trilhão WX$');
+  document.getElementById('profileMedals').innerHTML = medals
+    .map(medal => '<span class="profile-medal">' + esc(medal) + '</span>').join('');
+
+  const purchases = S.transactions.filter(tx => tx.type === 'compra').slice(0, 6);
+  const history = document.getElementById('profileHistory');
+  history.innerHTML = purchases.length
+    ? purchases.map(tx => `
+      <li class="profile-history-item">
+        <b>${esc(tx.desc)}</b><br>
+        <small>${dt(tx.date)}${tx.value ? ' · ' + money(Math.abs(tx.value)) : ''}</small>
+      </li>`).join('')
+    : '<li class="profile-history-item">Nenhuma compra ainda.</li>';
+}
 function renderProfile(){
+  renderProfileOverview();
   const inpName = document.getElementById('inpName');
   const inpFlag = document.getElementById('inpFlag');
   const inpMain = document.getElementById('inpMain');
@@ -2077,6 +2193,12 @@ document.getElementById('saveProfile').addEventListener('click', () => {
   saveState(); renderAll();
   const src = getPlayerFlagSource();
   toast('💾 Perfil salvo! Bandeira: ' + src.value + (src.kind === 'country' ? ' (do país ' + src.country + ')' : ''));
+});
+
+document.getElementById('profileChooseCountry').addEventListener('click', () => {
+  const countrySelect = document.getElementById('inpMain');
+  countrySelect.focus();
+  countrySelect.scrollIntoView({behavior:'smooth',block:'center'});
 });
 
 document.getElementById('inpMain').addEventListener('change', () => {
